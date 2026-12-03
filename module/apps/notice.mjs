@@ -87,7 +87,7 @@ export function canSense(attrs, senses = []) {
  * and labels. A "sixth:*" loss covers every Sixth Sense category. Pure.
  */
 export function lostSenses(actor, senses = []) {
-  const t = actor.flags?.tristat ?? {};
+  const t = actor.flags?.["tristat-dx"] ?? {};
   const lost = new Set(Object.entries(t.senses ?? {}).filter(([, v]) => Number(v) > 0).map(([k]) => k));
   if (Number(t.blinded) > 0) lost.add("sight");
   // Sensory Impairment (p. 55): senses lost for good.
@@ -133,7 +133,7 @@ export class NoticeCheck extends HandlebarsApplicationMixin(ApplicationV2) {
     actions: { roll: NoticeCheck.#onRoll }
   };
 
-  static PARTS = { form: { template: "systems/tristat/templates/apps/notice.hbs" } };
+  static PARTS = { form: { template: "systems/tristat-dx/templates/apps/notice.hbs" } };
 
   // Who sees the card: a blind GM roll by default; public; or private to the character's players.
   state_ = { stats: defaultNoticeStats(), senses: [], mod: 0, mode: "blind" };
@@ -213,7 +213,7 @@ export function noticeAudience(actor, mode) {
 /** The Stats ticked when the Notice window opens: the homebrew default when it's on, else Mind. */
 export function defaultNoticeStats() {
   let d = null;
-  try { d = game.settings.get("tristat", "noticeDefaults"); } catch { d = null; }
+  try { d = game.settings.get("tristat-dx", "noticeDefaults"); } catch { d = null; }
   const stats = (d?.enabled ? d.stats ?? [] : []).filter(k => STAT_LABELS[k]);
   return stats.length ? stats : ["mind"];
 }
@@ -229,24 +229,24 @@ export class NoticeDefaultsConfig extends HandlebarsApplicationMixin(Application
     form: { handler: NoticeDefaultsConfig.#onSubmit, closeOnSubmit: true }
   };
 
-  static PARTS = { form: { template: "systems/tristat/templates/apps/notice-defaults.hbs" } };
+  static PARTS = { form: { template: "systems/tristat-dx/templates/apps/notice-defaults.hbs" } };
 
   async _prepareContext() {
-    const d = game.settings.get("tristat", "noticeDefaults") ?? {};
+    const d = game.settings.get("tristat-dx", "noticeDefaults") ?? {};
     return { enabled: !!d.enabled, stats: Object.entries(STAT_LABELS).map(([k, label]) => ({ key: k, label, checked: (d.stats ?? ["mind"]).includes(k) })) };
   }
 
   static async #onSubmit(event, form, formData) {
     const d = foundry.utils.expandObject(formData.object);
     const stats = Object.keys(STAT_LABELS).filter(k => d.stat?.[k]);
-    await game.settings.set("tristat", "noticeDefaults", { enabled: !!d.enabled, stats: stats.length ? stats : ["mind"] });
+    await game.settings.set("tristat-dx", "noticeDefaults", { enabled: !!d.enabled, stats: stats.length ? stats : ["mind"] });
   }
 }
 
 /** The GM's button in the Token tools, next to Deal Damage; the homebrew default setting. */
 export function registerNotice() {
-  game.settings.register("tristat", "noticeDefaults", { scope: "world", config: false, type: Object, default: { enabled: false, stats: ["mind"] } });
-  game.settings.registerMenu("tristat", "noticeDefaultsMenu", {
+  game.settings.register("tristat-dx", "noticeDefaults", { scope: "world", config: false, type: Object, default: { enabled: false, stats: ["mind"] } });
+  game.settings.registerMenu("tristat-dx", "noticeDefaultsMenu", {
     name: "Default Notice Stats (homebrew)",
     label: "Set",
     hint: "House rule, not in the book. When on, the Notice check window opens with these Stats ticked (two or three are averaged, rounded up) instead of Mind. They can still be changed in the window.",

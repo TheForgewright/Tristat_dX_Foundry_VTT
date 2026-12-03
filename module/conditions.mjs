@@ -51,27 +51,27 @@ export function conditionCounts(actor) {
     [TRISTAT_STATUSES.defences.id]: Number(sys.defencesTaken) || 0,
     [TRISTAT_STATUSES.critical.id]: sys.rules?.critical ? (Number(sys.criticalInjuries?.untreated) || 0) + (Number(sys.criticalInjuries?.treated) || 0) : 0,
     [TRISTAT_STATUSES.forceField.id]: fields.reduce((sum, i) => sum + forceFieldState(i.system.level, i.system.forceField, i.system.options).lost, 0),
-    [TRISTAT_STATUSES.prepared.id]: actor.flags?.tristat?.prepared ? 1 : 0,
+    [TRISTAT_STATUSES.prepared.id]: actor.flags?.["tristat-dx"]?.prepared ? 1 : 0,
     [TRISTAT_STATUSES.grabbed.id]: grappleOf(actor) && !grappleOf(actor).pinned ? 1 : 0,
     [TRISTAT_STATUSES.pinned.id]: grappleOf(actor)?.pinned ? 1 : 0,
     [TRISTAT_STATUSES.grabbing.id]: heldBy(actor).length,
-    [TRISTAT_STATUSES.preparing.id]: (actor.flags?.tristat?.preparing ?? []).length,
-    [TRISTAT_STATUSES.delayed.id]: actor.flags?.tristat?.delayed ? 1 : 0,
-    [TRISTAT_STATUSES.mindCombat.id]: (actor.flags?.tristat?.mindContacts ?? []).length,
-    [TRISTAT_STATUSES.blinded.id]: Number(actor.flags?.tristat?.blinded) || 0,
-    [TRISTAT_STATUSES.senses.id]: Object.values(actor.flags?.tristat?.senses ?? {}).filter(v => Number(v) > 0).length,
+    [TRISTAT_STATUSES.preparing.id]: (actor.flags?.["tristat-dx"]?.preparing ?? []).length,
+    [TRISTAT_STATUSES.delayed.id]: actor.flags?.["tristat-dx"]?.delayed ? 1 : 0,
+    [TRISTAT_STATUSES.mindCombat.id]: (actor.flags?.["tristat-dx"]?.mindContacts ?? []).length,
+    [TRISTAT_STATUSES.blinded.id]: Number(actor.flags?.["tristat-dx"]?.blinded) || 0,
+    [TRISTAT_STATUSES.senses.id]: Object.values(actor.flags?.["tristat-dx"]?.senses ?? {}).filter(v => Number(v) > 0).length,
     [TRISTAT_STATUSES.sensesBlocked.id]: Object.keys(blockedSenses(actor)).length,
-    [TRISTAT_STATUSES.irritated.id]: Number(actor.flags?.tristat?.irritated) || 0,
-    [TRISTAT_STATUSES.incapacitated.id]: actor.flags?.tristat?.incapacitated ? 1 : 0,
+    [TRISTAT_STATUSES.irritated.id]: Number(actor.flags?.["tristat-dx"]?.irritated) || 0,
+    [TRISTAT_STATUSES.incapacitated.id]: actor.flags?.["tristat-dx"]?.incapacitated ? 1 : 0,
     // Unconscious from a severe wound (p. 69) or from exhaustion at 0 Energy (p. 57); either keeps it on.
     [TRISTAT_STATUSES.unconscious.id]: healthCondition(sys.health ?? {})?.key === "unconscious" || exhaustion(sys.energy) ? 1 : 0,
     [TRISTAT_STATUSES.mortal.id]: healthCondition(sys.health ?? {})?.key === "mortal" ? 1 : 0,
-    [TRISTAT_STATUSES.burning.id]: (actor.flags?.tristat?.burning ?? []).length,
-    [TRISTAT_STATUSES.timed.id]: (actor.flags?.tristat?.timed ?? []).length,
-    [TRISTAT_STATUSES.triggered.id]: (actor.items ?? []).filter(i => i?.type === "attribute" && i.system?.nesting === "buff" && i.flags?.tristat?.buff?.kind === "triggered").length,
+    [TRISTAT_STATUSES.burning.id]: (actor.flags?.["tristat-dx"]?.burning ?? []).length,
+    [TRISTAT_STATUSES.timed.id]: (actor.flags?.["tristat-dx"]?.timed ?? []).length,
+    [TRISTAT_STATUSES.triggered.id]: (actor.items ?? []).filter(i => i?.type === "attribute" && i.system?.nesting === "buff" && i.flags?.["tristat-dx"]?.buff?.kind === "triggered").length,
     [TRISTAT_STATUSES.bane.id]: (actor.items ?? []).filter(i => i?.type === "defect" && hasFeature(i.system, "bane") && i.system?.exposed).length,
     [TRISTAT_STATUSES.linked.id]: buffItems(actor).filter(b => buffInfo(b).link?.id).length,
-    [TRISTAT_STATUSES.entangled.id]: actor.flags?.tristat?.tangle ? Math.max(1, Number(actor.flags.tristat.tangle.hp) || 0) : 0
+    [TRISTAT_STATUSES.entangled.id]: actor.flags?.["tristat-dx"]?.tangle ? Math.max(1, Number(actor.flags["tristat-dx"].tangle.hp) || 0) : 0
   };
 }
 
@@ -79,16 +79,16 @@ export function conditionCounts(actor) {
 export async function syncStatuses(actor) {
   if (!actor?.toggleStatusEffect) return;
   const names = Object.fromEntries(Object.values(TRISTAT_STATUSES).map(s => [s.id, s.name]));
-  const prepared = actor.flags?.tristat?.prepared;
+  const prepared = actor.flags?.["tristat-dx"]?.prepared;
   for (const [id, count] of Object.entries(conditionCounts(actor))) {
     const on = count > 0;
     // Foundry's Unconscious / Dead: added when Health calls for it, and only cleared again if the system
     // added it (a GM's own Dead on a defeated mook stays).
     if (SHARED.has(id)) {
-      const mine = actor.effects?.find(e => e.statuses?.has(id) && e.flags?.tristat?.auto);
+      const mine = actor.effects?.find(e => e.statuses?.has(id) && e.flags?.["tristat-dx"]?.auto);
       if (on && !actor.statuses?.has(id)) {
         const effect = await actor.toggleStatusEffect(id, { active: true });
-        if (effect?.update) await effect.update({ "flags.tristat.auto": true });
+        if (effect?.update) await effect.update({ "flags.tristat-dx.auto": true });
       } else if (!on && mine) await mine.delete();
       continue;
     }
@@ -96,8 +96,8 @@ export async function syncStatuses(actor) {
     if (on && names[id]) {
       const effect = actor.effects?.find(e => e.statuses?.has(id));
       const grappleNames = grappleStatusNames(actor);
-      const preparing = (actor.flags?.tristat?.preparing ?? []).map(p => `${p.name} (${p.long || `${p.count} action${p.count === 1 ? "" : "s"} left`})`).join(", ");
-      const t = actor.flags?.tristat ?? {};
+      const preparing = (actor.flags?.["tristat-dx"]?.preparing ?? []).map(p => `${p.name} (${p.long || `${p.count} action${p.count === 1 ? "" : "s"} left`})`).join(", ");
+      const t = actor.flags?.["tristat-dx"] ?? {};
       const effectName = { [TRISTAT_STATUSES.incapacitated.id]: `Incapacitated${t.incapacitated?.source ? ` by ${t.incapacitated.source}` : ""}`,
         [TRISTAT_STATUSES.entangled.id]: `Entangled (trap ${t.tangle?.hp ?? 0} Health; attacks −4, can't defend)`,
         [TRISTAT_STATUSES.senses.id]: Object.entries(t.senses ?? {}).filter(([, v]) => Number(v) > 0).map(([k, v]) => `${senseLostLabel(k)} (${v})`).join(", "),
@@ -105,7 +105,7 @@ export async function syncStatuses(actor) {
         [TRISTAT_STATUSES.burning.id]: `Burning: ${(t.burning ?? []).map(b => `${b.amount} for ${b.rounds} more round${b.rounds === 1 ? "" : "s"}`).join(", ")}`,
         [TRISTAT_STATUSES.timed.id]: (t.timed ?? []).map(x => `${x.name[0].toUpperCase()}${x.name.slice(1)} (${x.rounds})`).join(", "),
         [TRISTAT_STATUSES.linked.id]: `Linked to ${buffItems(actor).map(b => buffInfo(b).link?.partnerName).filter(Boolean).join(", ")}` }[id];
-      const name = effectName ?? grappleNames[id] ?? (id === TRISTAT_STATUSES.preparing.id ? `Preparing: ${preparing}` : id === TRISTAT_STATUSES.delayed.id ? "Delaying" : id === TRISTAT_STATUSES.mindCombat.id ? `In mind combat ${(actor.flags?.tristat?.mindContacts ?? []).map(c => `${c.id} (${c.otherName})`).join(", ")}` : id === TRISTAT_STATUSES.prepared.id ? `${names[id]}: ${prepared?.name ?? ""}${prepared?.targetName ? ` at ${prepared.targetName} (rolls ${prepared.rollTarget}; ${prepared.resist ? "they resist" : `their ${prepared.kind === "melee" ? "melee" : "ranged"} defence`})` : ""}` : `${names[id]} (${count})`);
+      const name = effectName ?? grappleNames[id] ?? (id === TRISTAT_STATUSES.preparing.id ? `Preparing: ${preparing}` : id === TRISTAT_STATUSES.delayed.id ? "Delaying" : id === TRISTAT_STATUSES.mindCombat.id ? `In mind combat ${(actor.flags?.["tristat-dx"]?.mindContacts ?? []).map(c => `${c.id} (${c.otherName})`).join(", ")}` : id === TRISTAT_STATUSES.prepared.id ? `${names[id]}: ${prepared?.name ?? ""}${prepared?.targetName ? ` at ${prepared.targetName} (rolls ${prepared.rollTarget}; ${prepared.resist ? "they resist" : `their ${prepared.kind === "melee" ? "melee" : "ranged"} defence`})` : ""}` : `${names[id]} (${count})`);
       if (effect && effect.name !== name) await effect.update({ name });
     }
   }
@@ -141,7 +141,7 @@ export function turnStartChanges(actor) {
   const out = { actor: {}, items: [], notes: [], clearPrepared: false };
   if ((Number(sys.stunned) || 0) > 0) out.actor["system.stunned"] = sys.stunned - 1;
   // Other senses a Flare overloaded: each counts down the same way.
-  const senses = actor.flags?.tristat?.senses ?? {};
+  const senses = actor.flags?.["tristat-dx"]?.senses ?? {};
   if (Object.keys(senses).length) {
     const left = {};
     for (const [k, v] of Object.entries(senses)) {
@@ -149,27 +149,27 @@ export function turnStartChanges(actor) {
       if (n > 0) left[k] = n;
       else if (Number(v) > 0) out.notes.push(`gets ${k.startsWith("sixth:") ? `Sixth Sense${k.slice(6) && k.slice(6) !== "*" ? ` (${k.slice(6)})` : ""}` : (FLARE_SENSES[k]?.label ?? k).toLowerCase()} back`);
     }
-    out.actor["flags.tristat.senses"] = Object.keys(left).length ? left : null;
+    out.actor["flags.tristat-dx.senses"] = Object.keys(left).length ? left : null;
   }
   // Blinded (Flare, p. 33) and Irritated (Irritant, p. 34) last a number of rounds.
   for (const k of ["blinded", "irritated"]) {
-    const left = Number(actor.flags?.tristat?.[k]) || 0;
+    const left = Number(actor.flags?.["tristat-dx"]?.[k]) || 0;
     if (left > 0) {
-      out.actor[`flags.tristat.${k}`] = left - 1;
+      out.actor[`flags.tristat-dx.${k}`] = left - 1;
       if (left === 1) out.notes.push(k === "blinded" ? "can see again" : "is no longer irritated");
     }
   }
   // A prepared (held) attack not used by now lapses.
-  if (actor.flags?.tristat?.prepared) {
+  if (actor.flags?.["tristat-dx"]?.prepared) {
     out.clearPrepared = true;
-    out.notes.push(`no longer holds ${actor.flags.tristat.prepared.name}`);
+    out.notes.push(`no longer holds ${actor.flags["tristat-dx"].prepared.name}`);
   }
   // Beneficial before detrimental: Regeneration, then Burning, then critical injuries.
   const start = Number(sys.health?.value) || 0;
   const ongoing = ongoingAtTurnStart(actor, start);
   let health = ongoing.health;
   out.notes.push(...ongoing.notes);
-  for (const [k, v] of Object.entries(ongoing.flags)) out.actor[`flags.tristat.${k}`] = v;
+  for (const [k, v] of Object.entries(ongoing.flags)) out.actor[`flags.tristat-dx.${k}`] = v;
   const bleeding = sys.rules?.critical ? Number(sys.criticalInjuries?.untreated) || 0 : 0;
   if (bleeding > 0) {
     health -= bleeding;
@@ -220,7 +220,7 @@ export const SCENE_ROUND_LIMIT = 100;
  * restrictions. 0 when nothing counts down. Pure.
  */
 export function roundsLeftOn(actor) {
-  const f = actor?.flags?.tristat ?? {}, n = v => Math.max(0, Number(v) || 0);
+  const f = actor?.flags?.["tristat-dx"] ?? {}, n = v => Math.max(0, Number(v) || 0);
   const counts = [
     ...buffItems(actor).map(b => buffInfo(b)).filter(i => i.duration?.kind === "rounds").map(i => n(i.roundsLeft ?? i.duration.rounds) || 1),
     ...Object.values(f.pendingStages ?? {}).map(p => n(p?.roundsLeft)),
@@ -249,7 +249,7 @@ export async function runTurnStart(actor, { quiet = false, spines = true } = {})
   const next = turnStartChanges(actor);
   if (Object.keys(next.actor).length) await actor.update(next.actor);
   if (next.items.length) await updateAttributes(actor, next.items);
-  if (next.clearPrepared) await actor.unsetFlag("tristat", "prepared");
+  if (next.clearPrepared) await actor.unsetFlag("tristat-dx", "prepared");
   if (next.buffs?.updates.length) await actor.updateEmbeddedDocuments("Item", next.buffs.updates);
   if (next.buffs?.ends.length) await actor.deleteEmbeddedDocuments("Item", next.buffs.ends, { tristatStagesRun: true });
   if (next.buffs && Object.keys(next.buffs.waiting).length) await actor.update(next.buffs.waiting);
@@ -310,7 +310,7 @@ export function registerConditionHooks() {
     if (!game.users.activeGM?.isSelf || changes.system?.health === undefined) return;
     if (healthCondition(actor.system?.health ?? {})?.key !== "mortal") return;
     let once = false;
-    try { once = game.settings.get("tristat", "initiativeOncePerCombat") === true; } catch { once = false; }
+    try { once = game.settings.get("tristat-dx", "initiativeOncePerCombat") === true; } catch { once = false; }
     if (once) return;
     for (const combat of game.combats ?? []) {
       if (!combat.started) continue;
@@ -323,7 +323,7 @@ export function registerConditionHooks() {
   Hooks.on("updateActor", (actor, changes, options, userId) => {
     if (userId !== game.user.id) return;
     const s = changes.system ?? {};
-    if (s.stunned !== undefined || s.defencesTaken !== undefined || s.criticalInjuries !== undefined || s.health !== undefined || s.energy !== undefined || changes.flags?.tristat?.mindContacts !== undefined) syncStatuses(actor);
+    if (s.stunned !== undefined || s.defencesTaken !== undefined || s.criticalInjuries !== undefined || s.health !== undefined || s.energy !== undefined || changes.flags?.["tristat-dx"]?.mindContacts !== undefined) syncStatuses(actor);
   });
   // A Special Attack condition removed from the token (HUD): forget it, so it isn't put back.
   const flagOf = { [TRISTAT_STATUSES.senses.id]: "senses", [TRISTAT_STATUSES.blinded.id]: "blinded", [TRISTAT_STATUSES.irritated.id]: "irritated", [TRISTAT_STATUSES.burning.id]: "burning", [TRISTAT_STATUSES.timed.id]: "timed",
@@ -331,10 +331,10 @@ export function registerConditionHooks() {
   Hooks.on("deleteActiveEffect", async (effect, options, userId) => {
     if (userId !== game.user.id) return;
     const actor = effect.parent;
-    if (!actor?.flags?.tristat) return;
+    if (!actor?.flags?.["tristat-dx"]) return;
     for (const id of effect.statuses ?? []) {
       const k = flagOf[id];
-      if (k && actor.flags.tristat[k]) await actor.update({ [`flags.tristat.${k}`]: null });
+      if (k && actor.flags["tristat-dx"][k]) await actor.update({ [`flags.tristat-dx.${k}`]: null });
     }
   });
   Hooks.on("updateItem", (item, changes, options, userId) => {
@@ -343,7 +343,7 @@ export function registerConditionHooks() {
   });
   // A triggered defect's condition starting or ending.
   for (const hook of ["createItem", "deleteItem"]) Hooks.on(hook, (item, options, userId) => {
-    if (userId !== game.user.id || !item.parent || item.flags?.tristat?.buff?.kind !== "triggered") return;
+    if (userId !== game.user.id || !item.parent || item.flags?.["tristat-dx"]?.buff?.kind !== "triggered") return;
     syncStatuses(item.parent);
   });
 }

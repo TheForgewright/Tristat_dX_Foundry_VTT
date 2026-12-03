@@ -75,7 +75,7 @@ export async function openNullify(actor, key) {
   const drain = isDrain(nullify), cap = n(nullify.system?.level);
   const many = nullifiesMany(nullify);
   let spr = 5;
-  try { spr = Number(game.settings.get("tristat", "secondsPerRound")) || 5; } catch { /* default */ }
+  try { spr = Number(game.settings.get("tristat-dx", "secondsPerRound")) || 5; } catch { /* default */ }
   const rank = n(nullify.system?.pmvs?.duration);
   const def = durationFromPmv(rank, spr);
   const firstOk = choices.findIndex(c => c.within);

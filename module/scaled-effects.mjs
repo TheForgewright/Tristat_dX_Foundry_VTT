@@ -43,7 +43,7 @@ export function scaledButtons(scaled, target, attack) {
 async function updateActor(actor, changes) {
   if (actor.isOwner) return actor.update(changes);
   if (!game.users?.activeGM) return ui.notifications.warn(`A GM needs to be online to change ${actor.name}.`);
-  game.socket?.emit("system.tristat", { type: "updateActor", uuid: actor.uuid, changes });
+  game.socket?.emit("system.tristat-dx", { type: "updateActor", uuid: actor.uuid, changes });
 }
 
 /** Who a check button is for: selected tokens the user owns, else the hit's target if the user owns it. */
@@ -78,23 +78,23 @@ export async function rollScaledCheck(actor, { kind, stat, mod, source = "the at
     land: async (roll, outcome) => {
       if (outcome.success) return null;
       const rounds = Math.max(1, outcome.margin);
-      const t = actor.flags?.tristat ?? {};
+      const t = actor.flags?.["tristat-dx"] ?? {};
       if (kind === "flare") {
         const rs = `${rounds} round${rounds === 1 ? "" : "s"}`;
         if (sense === "sight" || !FLARE_SENSES[sense]) {
-          await updateActor(actor, { "flags.tristat.blinded": (Number(t.blinded) || 0) + rounds });
+          await updateActor(actor, { "flags.tristat-dx.blinded": (Number(t.blinded) || 0) + rounds });
           return { notes: [`${actor.name} is blinded for ${rs}.`], buttons: [], locked: true };
         }
-        // Other senses: flags.tristat.senses { hearing: rounds, "sixth:magic": rounds }.
+        // Other senses: flags["tristat-dx"].senses { hearing: rounds, "sixth:magic": rounds }.
         const key = sense === "sixth" ? `sixth:${senseName.trim().toLowerCase() || "*"}` : sense;
-        await updateActor(actor, { "flags.tristat.senses": { ...(t.senses ?? {}), [key]: (Number(t.senses?.[key]) || 0) + rounds } });
+        await updateActor(actor, { "flags.tristat-dx.senses": { ...(t.senses ?? {}), [key]: (Number(t.senses?.[key]) || 0) + rounds } });
         return { notes: [`${actor.name} is ${FLARE_SENSES[sense].verb}${sense === "sixth" && senseName ? ` (Sixth Sense: ${senseName})` : ""} for ${rs}.`], buttons: [], locked: true };
       }
       if (kind === "irritant") {
-        await updateActor(actor, { "flags.tristat.irritated": (Number(t.irritated) || 0) + rounds });
+        await updateActor(actor, { "flags.tristat-dx.irritated": (Number(t.irritated) || 0) + rounds });
         return { notes: [`${actor.name} is at −2 on all checks for ${rounds} round${rounds === 1 ? "" : "s"} (not applied automatically).`], buttons: [], locked: true };
       }
-      await updateActor(actor, { "flags.tristat.incapacitated": { source } });
+      await updateActor(actor, { "flags.tristat-dx.incapacitated": { source } });
       return { notes: [`${actor.name} is incapacitated by ${source} for several minutes. Remove the status when it wears off.`], buttons: [], locked: true };
     }
   });
@@ -104,7 +104,7 @@ export async function rollScaledCheck(actor, { kind, stat, mod, source = "the at
 export async function entangle(actor, { hp, source = "the attack" }) {
   const max = Math.max(0, Number(hp) || 0);
   if (!max) return;
-  await updateActor(actor, { "flags.tristat.tangle": { hp: max, max, source } });
+  await updateActor(actor, { "flags.tristat-dx.tangle": { hp: max, max, source } });
   return ChatMessage.implementation.create({
     speaker: ChatMessage.implementation.getSpeaker({ actor }),
     content: tangleCard(actor, max, max, source)
@@ -120,7 +120,7 @@ function tangleCard(actor, hp, max, source, note = "") {
 
 /** Damage a Tangle's trap: asks how much; at 0 Health it's destroyed and the character is free. */
 export async function damageTangle(actor) {
-  const t = actor.flags?.tristat?.tangle;
+  const t = actor.flags?.["tristat-dx"]?.tangle;
   if (!t) return ui.notifications.warn(`${actor.name} isn't entangled.`);
   const amount = await foundry.applications.api.DialogV2.prompt({
     window: { title: `Damage the trap on ${actor.name}` },
@@ -131,11 +131,11 @@ export async function damageTangle(actor) {
   if (!(amount > 0)) return;
   const left = Math.max(0, t.hp - amount);
   if (left <= 0) {
-    await updateActor(actor, { "flags.tristat.tangle": null });
+    await updateActor(actor, { "flags.tristat-dx.tangle": null });
     return ChatMessage.implementation.create({ speaker: ChatMessage.implementation.getSpeaker({ actor }),
       content: `<div class="tristat chat-card"><p>${amount} damage destroys the trap: ${actor.name} is free.</p></div>` });
   }
-  await updateActor(actor, { "flags.tristat.tangle": { ...t, hp: left } });
+  await updateActor(actor, { "flags.tristat-dx.tangle": { ...t, hp: left } });
   return ChatMessage.implementation.create({ speaker: ChatMessage.implementation.getSpeaker({ actor }),
     content: tangleCard(actor, left, t.max, t.source, `${amount} damage to the trap.`) });
 }

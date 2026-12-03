@@ -6,6 +6,7 @@ import { weaponDurabilityDefaults, isNaturalWeapon } from "./module/rules.mjs";
 import * as models from "./module/data/_module.mjs";
 import { INITIATIVE_FORMULA } from "./module/config.mjs";
 import { registerSettings } from "./module/settings.mjs";
+import { registerIdMigration, migrateFromOldId } from "./module/id-migration.mjs";
 import { CharacterSheet } from "./module/sheets/character-sheet.mjs";
 import { TriStatItemSheet } from "./module/sheets/item-sheet.mjs";
 import { VehicleSheet } from "./module/sheets/vehicle-sheet.mjs";
@@ -45,6 +46,7 @@ Hooks.once("init", () => {
   console.log("Tri-Stat | Initialising system");
 
   registerSettings();
+  registerIdMigration();
   registerChatListeners();
   registerRerolls();         // Divine Relationship re-rolls on check cards
   registerScaledListeners();
@@ -78,9 +80,9 @@ Hooks.once("init", () => {
   // Homebrew weapon hit points: a weapon dropped on a character with no Armour / HP gets defaults.
   Hooks.on("preCreateItem", (item, data, options, userId) => {
     if (userId !== game.user?.id || item.type !== "weapon" || item.parent?.type !== "character") return;
-    if (game.settings.get("tristat", "weaponHitPoints") !== true) return;
+    if (game.settings.get("tristat-dx", "weaponHitPoints") !== true) return;
     // Not for Special Attacks or Natural Weapons turned into weapon entries: they aren't objects.
-    if (item._source.flags?.tristat?.specialAttack || isNaturalWeapon({ system: item._source.system, flags: item._source.flags })) return;
+    if (item._source.flags?.["tristat-dx"]?.specialAttack || isNaturalWeapon({ system: item._source.system, flags: item._source.flags })) return;
     const d = weaponDurabilityDefaults(item._source.system);
     if (d) item.updateSource({ "system.armor": d.armor, "system.hp": d.hp });
   });
@@ -95,7 +97,7 @@ Hooks.once("init", () => {
   registerMindCombat();      // mind combat cards
   registerRepair();          // repairing equipment
   registerForceFieldUi();    // Force Field up ring on tokens, Static warning
-  game.settings.registerMenu("tristat", "skillCostsMenu", {
+  game.settings.registerMenu("tristat-dx", "skillCostsMenu", {
     name: "Skill costs",
     label: "Edit skill costs",
     hint: "See the chosen genre's cost per rank for every skill, or set your own when Skill cost genre is Custom.",
@@ -129,17 +131,17 @@ Hooks.once("init", () => {
 
   // Sheets
   const { DocumentSheetConfig } = foundry.applications.apps;
-  DocumentSheetConfig.registerSheet(Actor, "tristat", CharacterSheet, {
+  DocumentSheetConfig.registerSheet(Actor, "tristat-dx", CharacterSheet, {
     types: ["character"],
     makeDefault: true,
     label: "Tri-Stat Character Sheet"
   });
-  DocumentSheetConfig.registerSheet(Actor, "tristat", VehicleSheet, {
+  DocumentSheetConfig.registerSheet(Actor, "tristat-dx", VehicleSheet, {
     types: ["vehicle"],
     makeDefault: true,
     label: "Tri-Stat Vehicle Sheet"
   });
-  DocumentSheetConfig.registerSheet(Item, "tristat", TriStatItemSheet, {
+  DocumentSheetConfig.registerSheet(Item, "tristat-dx", TriStatItemSheet, {
     types: ["attribute", "defect", "weapon", "gear", "armor", "attackOption"],
     makeDefault: true,
     label: "Tri-Stat Item Sheet"
@@ -149,14 +151,16 @@ Hooks.once("init", () => {
 // Linked characters (8c) re-work their budget when the owner's attributes change.
 for (const hook of ["createItem", "updateItem", "deleteItem"]) Hooks.on(hook, item => refreshLinked(item.parent));
 
-Hooks.once("ready", () => {
+Hooks.once("ready", async () => {
+  registerGrapple();   // socket relay + grapple icons (game.socket is ready here)
+  // A world made under the old system ID: move its flags and settings first.
+  await migrateFromOldId();
   // Worlds that set their own skill costs before the genre setting existed keep them: switch to Custom.
   if (game.user?.isGM) {
-    const stored = game.settings.storage?.get("world")?.getSetting?.("tristat.skillCostPreset");
-    const own = game.settings.get("tristat", "skillCosts") ?? {};
-    if (!stored && (Object.keys(own.skills ?? {}).length || Object.keys(own.combat ?? {}).length)) game.settings.set("tristat", "skillCostPreset", "custom");
+    const stored = game.settings.storage?.get("world")?.getSetting?.("tristat-dx.skillCostPreset");
+    const own = game.settings.get("tristat-dx", "skillCosts") ?? {};
+    if (!stored && (Object.keys(own.skills ?? {}).length || Object.keys(own.combat ?? {}).length)) game.settings.set("tristat-dx", "skillCostPreset", "custom");
   }
-  registerGrapple();   // socket relay + grapple icons (game.socket is ready here)
   // Linked characters may have been prepared before their owners loaded; work their budgets out again.
   for (const a of game.actors) if (a.system?.link?.owner) { a.reset(); }
   // Attributes from before effects carried Regeneration, Healing...: add those effects.

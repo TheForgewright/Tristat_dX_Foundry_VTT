@@ -83,7 +83,7 @@ async function writeConversion(actor, conv, changes, rootExtra = {}) {
   if (!inner) return false;
   const update = { ...inner, ...rootExtra };
   if (item.isOwner ?? actor.isOwner) await item.update(update);
-  else if (game.users?.activeGM) game.socket?.emit("system.tristat", { type: "updateItem", uuid: item.uuid, changes: update });
+  else if (game.users?.activeGM) game.socket?.emit("system.tristat-dx", { type: "updateItem", uuid: item.uuid, changes: update });
   else return false;
   return true;
 }
@@ -215,7 +215,7 @@ export async function feedConversions(actor, taken, { attacker = null, armourSto
 /** Whether a hit card already fed this conversion (kept on the item on the character, by card and path). Pure. */
 export function alreadyFed(item, messageId) {
   const tag = item?.path?.length ? `${messageId}:${item.path.join("/")}` : messageId;
-  return !!messageId && (item?.flags?.tristat?.fedFrom ?? []).includes(tag);
+  return !!messageId && (item?.flags?.["tristat-dx"]?.fedFrom ?? []).includes(tag);
 }
 
 /** The "Feeds" button: add the points (the conversion's owner or the GM), once per card. */
@@ -228,7 +228,7 @@ export async function feedFromButton(button, messageId = "") {
   const add = Number(button.dataset.points) || 0;
   const tag = item.path?.length ? `${messageId}:${item.path.join("/")}` : messageId;
   const line = await addPoints(actor, item, add, fuelLabel(item.system, actor),
-    messageId ? { "flags.tristat.fedFrom": [...(item.flags?.tristat?.fedFrom ?? []), tag].slice(-50) } : {});
+    messageId ? { "flags.tristat-dx.fedFrom": [...(item.flags?.["tristat-dx"]?.fedFrom ?? []), tag].slice(-50) } : {});
   button.disabled = true;
   if (line) ui.notifications.info(line);
 }

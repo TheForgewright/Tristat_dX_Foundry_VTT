@@ -17,7 +17,7 @@
 import { hasEffect, ownEffectTotal } from "./rules.mjs";
 import { attributeHandles, updateAttributes, usesOf, raisedUsesLeft } from "./attribute-access.mjs";
 
-const SOCKET = "system.tristat";
+const SOCKET = "system.tristat-dx";
 const CHECKS = new Map();   // message id → { actor, args }, on the client that posted the card
 const waiting = new Map();  // request id → resolve, on the re-roller's client
 
@@ -48,14 +48,14 @@ export function rerollers(user = game.user) {
 
 /** Whether a card can still be re-rolled. Pure. */
 export function canReroll(message) {
-  const t = message?.flags?.tristat ?? {};
+  const t = message?.flags?.["tristat-dx"] ?? {};
   return !!t.reroll?.ok && !t.locked && !t.pending?.settled;
 }
 
 /** A card moves on to its next step (defended, resisted, applied): no more re-rolls. */
 export async function lockMessage(message) {
-  if (!message || message.flags?.tristat?.locked || !message.flags?.tristat?.reroll) return;
-  const changes = { "flags.tristat.locked": true };
+  if (!message || message.flags?.["tristat-dx"]?.locked || !message.flags?.["tristat-dx"]?.reroll) return;
+  const changes = { "flags.tristat-dx.locked": true };
   if (message.isOwner) await message.update(changes);
   else game.socket?.emit(SOCKET, { type: "updateMessage", id: message.id, changes });
 }
@@ -75,7 +75,7 @@ export async function onRerollClick(message) {
   const raised = raisedUsesLeft(actor, source.id);
   const leftText = `${left} re-roll${left === 1 ? "" : "s"} left this session${raised ? `, ${raised} of them raised (used first)` : ""}`;
   const self = roller && roller.uuid === actor.uuid;
-  const title = message.flags?.tristat?.attack?.name ?? (message.content.match(/<h3>(.*?)<\/h3>/)?.[1] ?? "this roll");
+  const title = message.flags?.["tristat-dx"]?.attack?.name ?? (message.content.match(/<h3>(.*?)<\/h3>/)?.[1] ?? "this roll");
   const ok = await foundry.applications.api.DialogV2.confirm({
     window: { title: "Divine Relationship", icon: "fa-solid fa-dice" },
     content: self ? `<p>Re-roll ${title} with ${esc(source.name)}? ${leftText}.</p>`
@@ -83,9 +83,9 @@ export async function onRerollClick(message) {
     rejectClose: false
   });
   if (!ok) return;
-  const die = Number(game.settings.get("tristat", "dieSize")) || 8;
+  const die = Number(game.settings.get("tristat-dx", "dieSize")) || 8;
   const roll = await new Roll(`2d${die}`).evaluate();
-  const before = Number(message.rolls?.[0]?.total ?? message.flags?.tristat?.reroll?.history?.at(-1)) || 0;
+  const before = Number(message.rolls?.[0]?.total ?? message.flags?.["tristat-dx"]?.reroll?.history?.at(-1)) || 0;
   // The book: use the original roll or the re-roll. The re-roller picks.
   const keep = await foundry.applications.api.DialogV2.wait({
     window: { title: "Which result stands?", icon: "fa-solid fa-dice" },
@@ -118,13 +118,13 @@ export async function applyReroll(request) {
   if (!message || !entry || !canReroll(message)) return false;
   const { buildCheck } = await import("./rolls.mjs");
   const roll = request.roll ? Roll.fromData(request.roll) : Roll.fromData(message.rolls[0].toJSON());
-  const t = message.flags.tristat ?? {};
+  const t = message.flags["tristat-dx"] ?? {};
   const line = `${request.forced ? `${request.by} forced a re-roll` : "Re-rolled"} with ${request.source} (Divine Relationship): ${request.before} → ${request.after}; ${request.kept} stands.`;
   const notes = [...(t.reroll?.notes ?? []), line];
   const built = await buildCheck(entry.actor, entry.args, roll, { extraNotes: notes, history: t.reroll?.history ?? [request.before] });
   built.flags.reroll.notes = notes;
-  const changes = { content: built.content, rolls: built.rolls.map(r => r.toJSON()), "flags.tristat": built.flags };
-  if (!built.flags.attack && t.attack) changes["flags.tristat.-=attack"] = null;
+  const changes = { content: built.content, rolls: built.rolls.map(r => r.toJSON()), "flags.tristat-dx": built.flags };
+  if (!built.flags.attack && t.attack) changes["flags.tristat-dx.-=attack"] = null;
   await message.update(changes);
   return true;
 }

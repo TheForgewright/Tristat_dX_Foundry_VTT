@@ -71,12 +71,12 @@ export function pendingButtons(target, attack) {
 
 /** A card for a hit that landed with no check of its own (no defence, a failed readied defence). */
 export async function postPendingHit(speaker, target, attack, { title, notes = [], defenders = [] } = {}) {
-  const content = await foundry.applications.handlebars.renderTemplate("systems/tristat/templates/chat/roll-card.hbs", {
+  const content = await foundry.applications.handlebars.renderTemplate("systems/tristat-dx/templates/chat/roll-card.hbs", {
     title, subtitle: `${attack.name || "An attack"}${attack.attackerName ? ` from ${attack.attackerName}` : ""}`, img: speaker.img,
     diceLabel: "", noCheck: true, notes, damage: null, landNotes: [], buttons: pendingButtons(target, attack), options: []
   });
   return ChatMessage.implementation.create({ speaker: ChatMessage.implementation.getSpeaker({ actor: speaker }), content,
-    flags: { tristat: { pending: { attack, targetUuid: target.uuid, defenders } } } });
+    flags: { "tristat-dx": { pending: { attack, targetUuid: target.uuid, defenders } } } });
 }
 
 const BLOCK_BONUS = 2;
@@ -143,7 +143,7 @@ export class DefenceWindow extends HandlebarsApplicationMixin(ApplicationV2) {
     actions: { rollDefence: DefenceWindow.#onRoll, takeHit: DefenceWindow.#onTakeHit, setType: DefenceWindow.#onSetType, showSection: DefenceWindow.#onShowSection }
   };
 
-  static PARTS = { form: { template: "systems/tristat/templates/apps/defence.hbs" } };
+  static PARTS = { form: { template: "systems/tristat-dx/templates/apps/defence.hbs" } };
 
   /**
    * @param {Actor} actor             the defender
@@ -214,7 +214,7 @@ export class DefenceWindow extends HandlebarsApplicationMixin(ApplicationV2) {
 
   /** The attack the character holds (Attack window's Prepare), if any. */
   #prepared() {
-    return this.actor.getFlag?.("tristat", "prepared") ?? null;
+    return this.actor.getFlag?.("tristat-dx", "prepared") ?? null;
   }
 
   #blockArmour() {
@@ -379,9 +379,9 @@ export class DefenceWindow extends HandlebarsApplicationMixin(ApplicationV2) {
       const src = attackSource(actor, held);
       const message = src ? await rollAttack(actor, src, held.options ?? {},
         [`Readied defence${attack.attackerName ? ` against ${attack.attackerName}` : ""}, aimed at ${held.targetName || "its target"}.`]) : null;
-      await actor.unsetFlag("tristat", "prepared");
+      await actor.unsetFlag("tristat-dx", "prepared");
       await syncStatuses(actor);
-      if (!message?.flags?.tristat?.success) {
+      if (!message?.flags?.["tristat-dx"]?.success) {
         await postPendingHit(actor, target, attack, { title: `${actor.name}'s readied ${held.name} failed`, notes: [`${against} hits.`], defenders });
         return this.close();
       }
@@ -391,7 +391,7 @@ export class DefenceWindow extends HandlebarsApplicationMixin(ApplicationV2) {
     // Needs the attack's margin (from its card); No Damage and grapple attacks are avoided as usual. Taking
     // the hit yourself isn't avoiding it: the protector takes it whatever the margin.
     let marginOn = false;
-    try { marginOn = game.settings.get("tristat", "marginDefence") === true; } catch { marginOn = false; }
+    try { marginOn = game.settings.get("tristat-dx", "marginDefence") === true; } catch { marginOn = false; }
     const partial = outcome => marginOn && state.type !== "bodyBlock" && Number.isFinite(attack.margin) && !attack.effectOnly && !attack.hit?.noDamage
       && marginDefence({ success: outcome.success, margin: outcome.margin, attackMargin: attack.margin }) === "half";
     const halved = { ...attack, hit: { ...attack.hit, half: true } };
@@ -483,15 +483,15 @@ export function openDefence(attack) {
 
 /** A pending hit is settled (damage taken, or someone defended): its card's buttons go. */
 async function settle(message) {
-  if (!message?.flags?.tristat?.pending || message.flags.tristat.pending.settled) return;
-  const changes = { "flags.tristat.pending.settled": true };
+  if (!message?.flags?.["tristat-dx"]?.pending || message.flags["tristat-dx"].pending.settled) return;
+  const changes = { "flags.tristat-dx.pending.settled": true };
   if (message.isOwner) await message.update(changes);
-  else game.socket?.emit("system.tristat", { type: "updateMessage", id: message.id, changes });
+  else game.socket?.emit("system.tristat-dx", { type: "updateMessage", id: message.id, changes });
 }
 
 /** Take damage: the hit's damage is rolled now and Apply offered (the target's owner or the GM). */
 export async function takeDamage(message, target) {
-  const p = message?.flags?.tristat?.pending;
+  const p = message?.flags?.["tristat-dx"]?.pending;
   if (!p || !target) return null;
   if (p.settled) return ui.notifications.warn("That hit has already been dealt with.");
   if (!target.isOwner) return ui.notifications.warn(`Only ${target.name}'s owner or the GM can take this.`);
@@ -501,7 +501,7 @@ export async function takeDamage(message, target) {
 
 /** Defend for this character: the clicker's selected token (or character) opens the Defence window for them. */
 export async function defendOther(message, target) {
-  const p = message?.flags?.tristat?.pending;
+  const p = message?.flags?.["tristat-dx"]?.pending;
   if (!p || !target) return null;
   if (p.settled) return ui.notifications.warn("That hit has already been dealt with.");
   const protector = defendingActors().find(a => a.uuid !== target.uuid) ?? null;
@@ -514,7 +514,7 @@ export async function defendOther(message, target) {
 export function registerDefence() {
   Hooks.on("tristat.defend", attack => openDefence(attack));
   Hooks.on("renderChatMessageHTML", (message, html) => {
-    const p = message.flags?.tristat?.pending;
+    const p = message.flags?.["tristat-dx"]?.pending;
     if (!p) return;
     for (const b of html.querySelectorAll(".tristat.chat-card button.take-damage, .tristat.chat-card button.defend-other")) {
       if (p.settled) { b.disabled = true; continue; }

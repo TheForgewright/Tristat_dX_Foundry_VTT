@@ -16,19 +16,19 @@
  */
 import { checkOutcome } from "./rules.mjs";
 
-const SOCKET = "system.tristat";
+const SOCKET = "system.tristat-dx";
 const waiting = new Map();   // request id → resolve, on the player's side
 
 function fudgeOn() {
-  try { return game.settings.get("tristat", "gmFudge") === true; } catch { return false; }
+  try { return game.settings.get("tristat-dx", "gmFudge") === true; } catch { return false; }
 }
 
 /** The GM's queue: [{ id, actors: [{uuid, name}], remaining, outcome: "success"|"failure", min, max }]. */
 export function fudgeQueue() {
-  try { return foundry.utils.deepClone(game.settings.get("tristat", "fudgeQueue") ?? []); } catch { return []; }
+  try { return foundry.utils.deepClone(game.settings.get("tristat-dx", "fudgeQueue") ?? []); } catch { return []; }
 }
 async function saveQueue(q) {
-  await game.settings.set("tristat", "fudgeQueue", q);
+  await game.settings.set("tristat-dx", "fudgeQueue", q);
   foundry.applications.instances.get("tristat-fudge")?.render();
 }
 
@@ -115,14 +115,14 @@ function ask(req) {
 
 /** Settings, the socket, and the GM's button. */
 export function registerFudge() {
-  game.settings.register("tristat", "gmFudge", {
+  game.settings.register("tristat-dx", "gmFudge", {
     name: "GM fudge rolls (book p. 85)",
     hint: "The book's \"Cheating: Just Do It!\" advice. Adds a Fudge rolls button to the GM's Token tools: queue the next checks to succeed or fail by a margin. Their dice look like ordinary rolls. Damage and initiative are never fudged.",
     scope: "world", config: true, type: Boolean, default: false,
     onChange: () => ui.controls?.render?.()
   });
   // Client scope: kept on the GM's own computer only.
-  game.settings.register("tristat", "fudgeQueue", { scope: "client", config: false, type: Array, default: [] });
+  game.settings.register("tristat-dx", "fudgeQueue", { scope: "client", config: false, type: Array, default: [] });
   game.socket?.on(SOCKET, async msg => {
     if (msg?.type === "fudgeAsk" && game.users.activeGM?.isSelf) {
       const faces = await answer(msg);

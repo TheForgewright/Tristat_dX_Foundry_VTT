@@ -22,7 +22,7 @@ export class SkillCostConfig extends HandlebarsApplicationMixin(ApplicationV2) {
   };
 
   static PARTS = {
-    form: { template: "systems/tristat/templates/apps/skill-costs.hbs", scrollable: [""] }
+    form: { template: "systems/tristat-dx/templates/apps/skill-costs.hbs", scrollable: [""] }
   };
 
   /** @override */

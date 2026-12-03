@@ -115,10 +115,10 @@ export function useCosts(actor, { weapon = null, attribute = null } = {}) {
   if (weapon) {
     // A Special Attack's weapon: the attribute that made it (for its level, and its own per-use costs).
     // (Inside an Item of Power or another container too: its key is "itemId/entryId/...".)
-    const key = weapon.getFlag?.("tristat", "specialAttack") ?? weapon.flags?.tristat?.specialAttack;
+    const key = weapon.getFlag?.("tristat-dx", "specialAttack") ?? weapon.flags?.["tristat-dx"]?.specialAttack;
     if (!attr && key) attr = attributeAt(items, key);
     // A vehicle's weapon made from a mecha's Special Attack: its costs, paid by the driver.
-    const mechaKey = weapon.flags?.tristat?.mechaWeapon;
+    const mechaKey = weapon.flags?.["tristat-dx"]?.mechaWeapon;
     if (!attr && mechaKey && weapon.parent?.type === "vehicle") {
       const power = vehiclePowers(weapon.parent).find(p => p.entryId === mechaKey);
       const src = vehiclePowerSource(weapon.parent);
@@ -145,7 +145,7 @@ export function splitEnergy(total, vehicleHave) {
 /** Change a vehicle's Energy (through the GM when this user doesn't own it). */
 export async function setVehicleEnergy(vehicle, value) {
   if (vehicle.isOwner) return vehicle.update({ "system.energy.value": value });
-  if (globalThis.game?.users?.activeGM) globalThis.game.socket?.emit("system.tristat", { type: "updateActor", uuid: vehicle.uuid, changes: { "system.energy.value": value } });
+  if (globalThis.game?.users?.activeGM) globalThis.game.socket?.emit("system.tristat-dx", { type: "updateActor", uuid: vehicle.uuid, changes: { "system.energy.value": value } });
 }
 
 /**
@@ -184,7 +184,7 @@ const fromUuid = uuid => { try { return uuid ? globalThis.fromUuidSync?.(uuid) ?
 
 /** The attribute a vehicle's powers are stored in (Own a Big Mecha), or null. */
 export function vehiclePowerSource(vehicle) {
-  return fromUuid(vehicle?.flags?.tristat?.mechaSource);
+  return fromUuid(vehicle?.flags?.["tristat-dx"]?.mechaSource);
 }
 
 /**

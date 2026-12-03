@@ -13,13 +13,13 @@
  *    with a GM-only "Alter mind" (Social Sciences check, rolled for the GM).
  *  - Withdraw (the initiator, any time) or Break contact (the target: Mind check at −4) end it. A physical hit
  *    on an initiator offers the GM "Break mind contact".
- * Contacts: flags.tristat.mindContacts = [{ id, otherUuid, otherName, initiator }].
+ * Contacts: flags["tristat-dx"].mindContacts = [{ id, otherUuid, otherName, initiator }].
  */
 import { lockMessage } from "./reroll.mjs";
 import { mindCombatEnabler, mindDamage } from "./rules.mjs";
 import { postCheck, statCheckTarget } from "./rolls.mjs";
 
-const SOCKET = "system.tristat";
+const SOCKET = "system.tristat-dx";
 const n = v => Number(v) || 0;
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 export const NOT_IN_CONTACT = "You're not currently in mind combat.";
@@ -31,7 +31,7 @@ export const NOT_IN_CONTACT = "You're not currently in mind combat.";
 /** The character's mind combat rows: attributes made into one ("Create mind combat") that still enable it. */
 export function mindCombatRows(actor) {
   const mc = actor.system?.mindCombat ?? {};
-  return (actor.items ?? []).filter(i => i.type === "attribute" && i.flags?.tristat?.mindCombat).map(i => {
+  return (actor.items ?? []).filter(i => i.type === "attribute" && i.flags?.["tristat-dx"]?.mindCombat).map(i => {
     const en = mindCombatEnabler(i.system);
     return { id: i.id, name: i.name, img: i.img, level: n(i.system.level), needed: en?.needed ?? 0,
       ok: !!en?.ok, lost: !en, attack: mc.attack ?? 0, damage: mc.damage ?? 0 };
@@ -43,7 +43,7 @@ export async function createMindCombat(item) {
   const en = mindCombatEnabler(item?.system);
   if (!en) return ui.notifications.warn(`${item?.name ?? "This attribute"} has no "Enables mind combat" effect.`);
   if (!item.actor) return ui.notifications.warn("Put the attribute on a character first.");
-  await item.setFlag("tristat", "mindCombat", true);
+  await item.setFlag("tristat-dx", "mindCombat", true);
   ui.notifications.info(`${item.name}: mind combat on ${item.actor.name}'s Equipment tab${en.ok ? "" : ` (needs level ${en.needed})`}.`);
 }
 
@@ -52,7 +52,7 @@ export async function createMindCombat(item) {
 /* -------------------------------------------- */
 
 export function contactsOf(actor) {
-  return foundry.utils.deepClone(actor?.flags?.tristat?.mindContacts ?? []);
+  return foundry.utils.deepClone(actor?.flags?.["tristat-dx"]?.mindContacts ?? []);
 }
 
 /** Every character that might be in mind contact (world actors and this scene's tokens). */
@@ -71,12 +71,12 @@ export function nextContactId(actors = everyone()) {
 /** Save a character's contacts (the GM's client does it when this user doesn't own them). */
 async function saveContacts(actor, list) {
   if (actor.isOwner) {
-    await actor.update({ "flags.tristat.mindContacts": list });
+    await actor.update({ "flags.tristat-dx.mindContacts": list });
     const { syncStatuses } = await import("./conditions.mjs");
     await syncStatuses(actor);
   } else {
     if (!game.users?.activeGM) ui.notifications.warn(`A GM needs to be online to update ${actor.name}'s mind combat.`);
-    game.socket?.emit(SOCKET, { type: "updateActor", uuid: actor.uuid, changes: { "flags.tristat.mindContacts": list } });
+    game.socket?.emit(SOCKET, { type: "updateActor", uuid: actor.uuid, changes: { "flags.tristat-dx.mindContacts": list } });
   }
 }
 
@@ -269,7 +269,7 @@ function line(actor, html, buttons = []) {
 export function registerMindCombat() {
   Hooks.on("renderChatMessageHTML", (message, html) => {
     const on = (sel, fn) => html.querySelectorAll(`.tristat.chat-card button.${sel}`).forEach(b => b.addEventListener("click", ev => { ev.preventDefault(); ev.stopPropagation(); fn(b); }));
-    const attack = message.flags?.tristat?.mind;
+    const attack = message.flags?.["tristat-dx"]?.mind;
     on("mind-defend", b => { lockMessage(message); return defendMind(attack, globalThis.fromUuidSync?.(b.dataset.targetUuid)); });
     on("mind-take", b => { lockMessage(message); return takeMind(attack, globalThis.fromUuidSync?.(b.dataset.targetUuid)); });
     on("mind-apply", b => { lockMessage(message); return applyMind(globalThis.fromUuidSync?.(b.dataset.targetUuid), n(b.dataset.damage), { attackerUuid: b.dataset.attackerUuid, contactId: n(b.dataset.contact) || null }); });

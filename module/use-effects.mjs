@@ -4,7 +4,7 @@
  *
  * - "Using it costs Health (per use)": taken straight off Health (no Armour) when the attribute is used (Use,
  *   an attack with it, Heal) and when it's switched on (active this round, or a Force Field up).
- * - "Lasts this many rounds once switched on or used": the count starts then (`flags.tristat.lasting`) and goes
+ * - "Lasts this many rounds once switched on or used": the count starts then (`flags.tristat-dx.lasting`) and goes
  *   down at the start of the character's turns; at 0 an attribute with a switch is switched off, and a card says so.
  * - "Needs a Stat check when used": a Stat check card on use, on the attribute's Stat (asked when it has none
  *   or a variable one), with the effect's amount as the modifier. A failure is the GM's call.
@@ -51,7 +51,7 @@ export function useCheckTarget(actor, stats, mod = 0) {
 
 /** Start (or restart) a "lasts N rounds" count. */
 async function startLasting(actor, key, name, rounds) {
-  await actor.update({ [`flags.tristat.lasting.${key}`]: { name, rounds } });
+  await actor.update({ [`flags.tristat-dx.lasting.${key}`]: { name, rounds } });
 }
 
 /** Take a Health cost (shared through a link, link.mjs); returns the card line. */
@@ -183,11 +183,11 @@ export async function useRestrictionsFor(actor, attr, { attack = null } = {}) {
   const lines = [];
   if (r.healthCost) lines.push(await payHealth(actor, attr.name, r.healthCost));
   const key = attr.id ?? "";
-  if (r.duration && key && !actor.flags?.tristat?.lasting?.[key]) {
+  if (r.duration && key && !actor.flags?.["tristat-dx"]?.lasting?.[key]) {
     await startLasting(actor, key, attr.name, r.duration);
     lines.push(`${attr.name} lasts ${r.duration} round${r.duration === 1 ? "" : "s"}.`);
   }
-  if (r.initiative && !(actor.flags?.tristat?.initiativePenalty?.ids ?? []).includes(key))
+  if (r.initiative && !(actor.flags?.["tristat-dx"]?.initiativePenalty?.ids ?? []).includes(key))
     lines.push(`${attr.name}: initiative −${r.initiative} in a round it's used (not set at round start: the GM adjusts the tracker).`);
   const held = await useChecks(actor, attr, r.check, attack ? { ...attack, notes: [...(attack.notes ?? []), ...lines] } : null);
   return { lines, held: held && !!attack };
@@ -209,7 +209,7 @@ export async function onSwitch(item, on) {
   const actor = item.parent;
   if (!actor || item.type !== "attribute") return;
   if (!on) {
-    if (actor.flags?.tristat?.lasting?.[item.id]) await actor.update({ [`flags.tristat.lasting.-=${item.id}`]: null });
+    if (actor.flags?.["tristat-dx"]?.lasting?.[item.id]) await actor.update({ [`flags.tristat-dx.lasting.-=${item.id}`]: null });
     return;
   }
   if (!hasUseEffects(actor, item)) return;
@@ -227,12 +227,12 @@ export async function onSwitch(item, on) {
  * @returns {{actor:object, items:object[], notes:string[]}}
  */
 export function lastingAtTurnStart(actor) {
-  const lasting = actor.flags?.tristat?.lasting ?? {};
+  const lasting = actor.flags?.["tristat-dx"]?.lasting ?? {};
   const out = { actor: {}, items: [], notes: [] };
   for (const [key, l] of Object.entries(lasting)) {
     const left = (Number(l?.rounds) || 0) - 1;
-    if (left > 0) { out.actor[`flags.tristat.lasting.${key}.rounds`] = left; continue; }
-    out.actor[`flags.tristat.lasting.-=${key}`] = null;
+    if (left > 0) { out.actor[`flags.tristat-dx.lasting.${key}.rounds`] = left; continue; }
+    out.actor[`flags.tristat-dx.lasting.-=${key}`] = null;
     out.notes.push(`${l?.name ?? "an attribute"} runs out`);
     const item = actor.items?.get?.(key) ?? [...(actor.items ?? [])].find(i => i.id === key) ?? attributeHandles(actor).find(h => h.id === key);
     if (item?.system?.energyActive) out.items.push({ _id: key, "system.energyActive": false });

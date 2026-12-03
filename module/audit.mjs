@@ -138,7 +138,7 @@ export function characterAudit(actor, { die = DEFAULT_DIE, isGM = false, vehicle
     // Own a Big Mecha without its vehicle.
     if (!a.depth && (s.nesting === "mecha" || hasFeature(s, "mecha"))) {
       const item = items.find(i => (i.id ?? i._id) === a.key);
-      const uuid = item?.flags?.tristat?.vehicleActor;
+      const uuid = item?.flags?.["tristat-dx"]?.vehicleActor;
       if (!uuid || !vehicleExists(uuid)) add(`mecha-${a.key}`, `${a.name} has no vehicle yet.`, where(a));
     }
   }

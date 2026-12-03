@@ -392,7 +392,7 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
     this.lift = { kg: core.liftKg, throwKg: core.throwKg, superstrength: Math.trunc(Number(effects.bonus.superstrength) || 0), sizeLift: core.sizeLift };
     this.telekinesis = { kg: core.tkKg, throwKg: core.tkKg / 10, levels: Math.trunc(Number(effects.bonus.telekinesis) || 0) };
     this.initiative = core.initiative;              // initiative mod + effects; rolled as 2 game dice + ACV + this
-    this.die = Number(globalThis.game?.settings?.get("tristat", "dieSize") ?? 8);   // for the tracker's 2d@die
+    this.die = Number(globalThis.game?.settings?.get("tristat-dx", "dieSize") ?? 8);   // for the tracker's 2d@die
     this.breakdown = coreBreakdown(this, core, effects.sources);   // hover text on the sheet
 
     // "Body-related checks" and the like (armour weight): stat checks and the skills using that stat.
@@ -465,7 +465,7 @@ export function resolveLink(link) {
   const item = owner?.items?.get?.(rootId) ?? null;
   const entry = item ? entryAtPath(item._source?.system ?? item.system, rest.join("/")) : null;
   if (!entry || !isLinked(entry.system)) return { broken: true, ownerName: owner?.name ?? "", ownerUuid: link.owner };
-  const die = Number(globalThis.game?.settings?.get("tristat", "dieSize") ?? 8);
+  const die = Number(globalThis.game?.settings?.get("tristat-dx", "dieSize") ?? 8);
   return {
     broken: false,
     ownerName: owner.name,

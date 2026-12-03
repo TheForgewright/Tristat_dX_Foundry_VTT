@@ -82,7 +82,7 @@ export async function openTransfer(actor, key) {
   const target = [...(game.user?.targets ?? [])].map(t => t.actor).find(a => a && a !== actor) ?? null;
   const many = (Number(transfer.system?.costPerLevel) || 0) >= 10;
   let spr = 5;
-  try { spr = Number(game.settings.get("tristat", "secondsPerRound")) || 5; } catch { /* default */ }
+  try { spr = Number(game.settings.get("tristat-dx", "secondsPerRound")) || 5; } catch { /* default */ }
   const rank = Number(transfer.system?.pmvs?.duration) || 0;
   const def = durationFromPmv(rank, spr);
   const rows = choices.map((c, i) => {

@@ -129,14 +129,14 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   #openParts = new Set();
 
   static PARTS = {
-    header: { template: "systems/tristat/templates/actor/header.hbs" },
+    header: { template: "systems/tristat-dx/templates/actor/header.hbs" },
     tabs: { template: "templates/generic/tab-navigation.hbs" },
-    stats: { template: "systems/tristat/templates/actor/stats.hbs", scrollable: [""] },
-    skills: { template: "systems/tristat/templates/actor/skills.hbs", scrollable: [""] },
-    attributes: { template: "systems/tristat/templates/actor/attributes.hbs", scrollable: [""] },
-    defects: { template: "systems/tristat/templates/actor/defects.hbs", scrollable: [""] },
-    weapons: { template: "systems/tristat/templates/actor/weapons.hbs", scrollable: [""] },
-    bio: { template: "systems/tristat/templates/actor/bio.hbs", scrollable: [""] }
+    stats: { template: "systems/tristat-dx/templates/actor/stats.hbs", scrollable: [""] },
+    skills: { template: "systems/tristat-dx/templates/actor/skills.hbs", scrollable: [""] },
+    attributes: { template: "systems/tristat-dx/templates/actor/attributes.hbs", scrollable: [""] },
+    defects: { template: "systems/tristat-dx/templates/actor/defects.hbs", scrollable: [""] },
+    weapons: { template: "systems/tristat-dx/templates/actor/weapons.hbs", scrollable: [""] },
+    bio: { template: "systems/tristat-dx/templates/actor/bio.hbs", scrollable: [""] }
   };
 
   static TABS = {
@@ -369,7 +369,7 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       // A buff received: where it's from and how long it lasts.
       buff: item.system.nesting === "buff" ? CharacterSheet.#buffRow(item) : null,
       // Own a Big Mecha: its vehicle, or a button to make it.
-      mecha: isMecha(item.system) ? { vehicle: (() => { try { return globalThis.fromUuidSync?.(item.flags?.tristat?.vehicleActor)?.name ?? ""; } catch { return ""; } })() } : null,
+      mecha: isMecha(item.system) ? { vehicle: (() => { try { return globalThis.fromUuidSync?.(item.flags?.["tristat-dx"]?.vehicleActor)?.name ?? ""; } catch { return ""; } })() } : null,
       // Gadgets: the character's gadgets used against allowed, on every version.
       gadgets: hasFeature(item.system, "gadgets") && this.document.system.gadgets ? (g => ({ text: `Major ${g.major.used}/${g.major.max} · Minor ${g.minor.used}/${g.minor.max}`,
         title: `${g.text}. Counted from equipment with the Gadget effect.`, over: g.over }))(this.document.system.gadgets) : null,
@@ -738,11 +738,11 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     if (!item || lost <= 0) return;
     const combat = game.combat?.started && game.combat.getCombatantsByActor?.(actor)?.length ? game.combat : null;
     if (combat) {
-      const used = actor.getFlag("tristat", "regenerated");
+      const used = actor.getFlag("tristat-dx", "regenerated");
       const count = used?.round === combat.round && used?.combat === combat.id ? used.count : 0;
       const per = Math.max(1, Number(actor.system.attacks) || 1);
       if (count >= per) return ui.notifications.warn(`${actor.name} has used all ${per} action${per === 1 ? "" : "s"} this round.`);
-      await actor.setFlag("tristat", "regenerated", { combat: combat.id, round: combat.round, count: count + 1 });
+      await actor.setFlag("tristat-dx", "regenerated", { combat: combat.id, round: combat.round, count: count + 1 });
     }
     await item.update({ "system.forceField.lost": lost - 1 });
     await ChatMessage.implementation.create({ speaker: ChatMessage.implementation.getSpeaker({ actor }),
@@ -770,7 +770,7 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   /** Take a mind combat row off the Equipment tab (the attribute stays). */
   static async #onRemoveMindCombat(event, target) {
     const item = this.document.items.get(target.closest("[data-item-id]")?.dataset.itemId);
-    if (item) await item.unsetFlag("tristat", "mindCombat");
+    if (item) await item.unsetFlag("tristat-dx", "mindCombat");
   }
 
   /** Use: pay an attribute's per-use Energy, with a chat line. */
@@ -789,7 +789,7 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   /** Healing (p. 21): the Heal window for this attribute. */
   /** A buff row's tag: from where, how long, and whether a stronger copy counts instead. */
   static #buffRow(item) {
-    const b = item.flags?.tristat?.buff ?? {};
+    const b = item.flags?.["tristat-dx"]?.buff ?? {};
     const left = b.duration?.kind === "rounds" ? (b.roundsLeft ?? b.duration.rounds) : null;
     return { text: `${b.source ? `from ${b.source}, ` : ""}${durationText(b.duration ?? {}, left)}`,
       weaker: item.system.buffActive === false };
@@ -895,7 +895,7 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const item = this.document.items.get(target.closest("[data-item-id]")?.dataset.itemId);
     const defect = this.document.items.find(i => i.type === "defect" && i.system.attribute === item?.id && /^\s*activation time\b/i.test(i.system.baseName || i.name));
     if (!item || !defect) return;
-    const t = activationPreparation(defect.system.points, game.settings.get("tristat", "secondsPerRound"));
+    const t = activationPreparation(defect.system.points, game.settings.get("tristat-dx", "secondsPerRound"));
     await startPreparing(this.document, { name: item.name, kind: "activation", count: t.count, long: t.long, ref: { attributeId: item.id } });
   }
 
@@ -1122,7 +1122,7 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   /** Linked kinds (partial-powered form, Servant, Agents, Henchmen): the linked character, budget text and buttons. */
   static #linkedRow(sys) {
     if (!isLinked(sys)) return { isLinkedKind: false };
-    const die = Number(game.settings.get("tristat", "dieSize"));
+    const die = Number(game.settings.get("tristat-dx", "dieSize"));
     const b = linkedBudget(sys, die);
     const linked = sys.linkedActor ? globalThis.fromUuidSync?.(sys.linkedActor) : null;
     const parts = [`${b.characterPoints} Character Points`];

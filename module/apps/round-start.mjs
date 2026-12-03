@@ -22,7 +22,7 @@ export class RoundStartWindow extends HandlebarsApplicationMixin(ApplicationV2) 
     actions: { ready: RoundStartWindow.#onReady, toggleActor: RoundStartWindow.#onToggleActor, track: RoundStartWindow.#onTrack, stopConcentrating: RoundStartWindow.#onStop }
   };
 
-  static PARTS = { form: { template: "systems/tristat/templates/apps/round-start.hbs" } };
+  static PARTS = { form: { template: "systems/tristat-dx/templates/apps/round-start.hbs" } };
 
   /** Open this user's window for a combat (or bring it up). */
   static async open(combat) {
@@ -73,7 +73,7 @@ export class RoundStartWindow extends HandlebarsApplicationMixin(ApplicationV2) 
 
   /** @override */
   async _prepareContext() {
-    const once = !!game.settings.get("tristat", "initiativeOncePerCombat");
+    const once = !!game.settings.get("tristat-dx", "initiativeOncePerCombat");
     const showInitiative = !once || this.round <= 1;
     const actors = this.#entries().map(({ combatant, actor }) => {
       const d = decisionsFor(actor);
@@ -175,7 +175,7 @@ export class RoundStartWindow extends HandlebarsApplicationMixin(ApplicationV2) 
     this.submitted = true;
     readied.add(`${this.combat.id}:${this.round}`);
     const entries = this.#entries();
-    const once = !!game.settings.get("tristat", "initiativeOncePerCombat");
+    const once = !!game.settings.get("tristat-dx", "initiativeOncePerCombat");
     await this.close();
     const done = await readyRound(this.combat, game.user, entries, this.state_, { rollInitiative: !once || this.round <= 1 });
     if (done !== false) await reportReady(this.combat);

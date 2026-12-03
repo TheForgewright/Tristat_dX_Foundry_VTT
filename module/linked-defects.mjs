@@ -132,7 +132,7 @@ async function applyBacklash(button, message) {
   const defect = actor.items.get(button.dataset.defectId);
   if (!defect) return ui.notifications.warn("That Backlash is no longer on the character.");
   const lines = await applyBacklashTo(actor, defect);
-  if (message?.isOwner) await message.update({ "flags.tristat.backlashApplied": true });
+  if (message?.isOwner) await message.update({ "flags.tristat-dx.backlashApplied": true });
   await ChatMessage.implementation.create({ speaker: ChatMessage.implementation.getSpeaker({ actor }),
     content: `<div class="tristat chat-card"><p class="card-note">${actor.name}'s ${defect.name}: ${lines.join("; ") || "nothing set"}.</p></div>` });
 }
@@ -166,7 +166,7 @@ export function backlashWhileOn(items, handles) {
 export function registerLinkedDefects() {
   Hooks.on("renderChatMessageHTML", (message, html) => {
     for (const button of html.querySelectorAll(".tristat.chat-card button.backlash-apply")) {
-      if (message.flags?.tristat?.backlashApplied) button.disabled = true;
+      if (message.flags?.["tristat-dx"]?.backlashApplied) button.disabled = true;
       button.addEventListener("click", event => {
         event.preventDefault();
         event.stopPropagation();
@@ -176,15 +176,15 @@ export function registerLinkedDefects() {
     }
     // Unreliable Power failed before an attack: the GM can let it be rolled anyway, once.
     for (const button of html.querySelectorAll(".tristat.chat-card button.attack-anyway")) {
-      if (message.flags?.tristat?.attackAnywayUsed) button.disabled = true;
+      if (message.flags?.["tristat-dx"]?.attackAnywayUsed) button.disabled = true;
       button.addEventListener("click", async event => {
         event.preventDefault();
         event.stopPropagation();
         const actor = globalThis.fromUuidSync?.(button.dataset.actorUuid);
-        const held = message.flags?.tristat?.attackAnyway;
+        const held = message.flags?.["tristat-dx"]?.attackAnyway;
         if (!actor?.isOwner || !held) return ui.notifications.warn("Only the character's owner or the GM can do this.");
         button.disabled = true;
-        if (message.isOwner) await message.update({ "flags.tristat.attackAnywayUsed": true });
+        if (message.isOwner) await message.update({ "flags.tristat-dx.attackAnywayUsed": true });
         const { rollHeldAttack } = await import("./apps/attack.mjs");
         await rollHeldAttack(actor, held, "Unreliable Power");
       });

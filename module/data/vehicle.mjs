@@ -43,7 +43,7 @@ export class VehicleData extends foundry.abstract.TypeDataModel {
     // Fitted customisations (Table 9-4) with effects: top speed, Armour and Initiative (flat, per item).
     const fx = { vehicleSpeed: 0, vehicleArmour: 0, vehicleInitiative: 0 };
     for (const i of this.parent?.items ?? []) {
-      if (i.type !== "gear" || !i.getFlag?.("tristat", "vehicleCustomisation")) continue;
+      if (i.type !== "gear" || !i.getFlag?.("tristat-dx", "vehicleCustomisation")) continue;
       for (const e of i.system?.effects ?? []) if (e.target in fx) fx[e.target] += Number(e.amount) || 0;
     }
     this.customisationBonus = { speed: Math.trunc(fx.vehicleSpeed), armour: Math.trunc(fx.vehicleArmour), initiative: Math.trunc(fx.vehicleInitiative) };
@@ -63,13 +63,13 @@ export class VehicleData extends foundry.abstract.TypeDataModel {
     this.driverActor = driver;
     // A vehicle in the combat tracker rolls Initiative for its driver: 2 dice + the driver's ACV and
     // initiative, plus its own Manoeuvre Bonus (p. 78).
-    this.die = Number(globalThis.game?.settings?.get?.("tristat", "dieSize")) || 8;
+    this.die = Number(globalThis.game?.settings?.get?.("tristat-dx", "dieSize")) || 8;
     this.acv = Number(driver?.system?.acv) || 0;
     this.initiative = Number(driver?.system?.initiative) || 0;
     // Own a Big Mecha: Table 3-7 for its level plus the attribute's contents, read live; the
     // pilot's projected Force Fields cover any vehicle they drive.
     let src = null;
-    try { src = this.parent?.flags?.tristat?.mechaSource ? (globalThis.fromUuidSync?.(this.parent.flags.tristat.mechaSource) ?? null) : null; } catch { src = null; }
+    try { src = this.parent?.flags?.["tristat-dx"]?.mechaSource ? (globalThis.fromUuidSync?.(this.parent.flags["tristat-dx"].mechaSource) ?? null) : null; } catch { src = null; }
     this.muscleDamage = 0;
     this.mechaBonus = { acv: 0, dcv: 0 };
     this.mecha = null;

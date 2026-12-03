@@ -16,7 +16,7 @@ const effect = target => ({ target, feature: "", scale: "level", amount: 1, form
 /** Equipment that can be labelled: weapons, armour and gear, including Special Attack weapons; not Natural Weapons or a mecha's weapons. Pure. */
 export function labellable(items = []) {
   return [...items].filter(i => ["weapon", "armor", "gear"].includes(i?.type)
-    && !i.flags?.tristat?.naturalWeapon && !i.flags?.tristat?.mechaWeapon);
+    && !i.flags?.["tristat-dx"]?.naturalWeapon && !i.flags?.["tristat-dx"]?.mechaWeapon);
 }
 
 /** Whether a user may change an item's row: Special Attack weapons only by the GM. Pure. */
@@ -76,7 +76,7 @@ export class GadgetsConfig extends HandlebarsApplicationMixin(ApplicationV2) {
     form: { handler: GadgetsConfig.#onSubmit, closeOnSubmit: true }
   };
 
-  static PARTS = { form: { template: "systems/tristat/templates/apps/gadgets.hbs" } };
+  static PARTS = { form: { template: "systems/tristat-dx/templates/apps/gadgets.hbs" } };
 
   get title() { return `Gadgets: ${this.actor.name}`; }
 

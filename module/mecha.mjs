@@ -15,7 +15,7 @@ import { updateAttributes } from "./attribute-access.mjs";
 import { energyCosts } from "./energy.mjs";
 import { vehicleOwnership } from "./vehicle-link.mjs";
 
-const SOCKET = "system.tristat";
+const SOCKET = "system.tristat-dx";
 const fromUuid = uuid => { try { return uuid ? globalThis.fromUuidSync?.(uuid) ?? null : null; } catch { return null; } };
 
 /** Whether an attribute is Own a Big Mecha (its Feature, or its holds kind). Pure. */
@@ -25,7 +25,7 @@ export function isMecha(system) {
 
 /** The Own a Big Mecha attribute a vehicle stands for, or null. */
 export function mechaSource(vehicle) {
-  const uuid = vehicle?.flags?.tristat?.mechaSource;
+  const uuid = vehicle?.flags?.["tristat-dx"]?.mechaSource;
   return uuid ? fromUuid(uuid) : null;
 }
 
@@ -78,15 +78,15 @@ export async function syncMechaWeapons(vehicle) {
   const src = mechaSource(vehicle);
   if (!src || !vehicle?.isOwner) return;
   const want = mechaWeapons(vehicle.system?.mecha ?? mechaDerived({ level: src.system.level, contents: src._source?.system?.contents ?? [] }));
-  const have = vehicle.items.filter(i => i.type === "weapon" && i.flags?.tristat?.mechaWeapon);
+  const have = vehicle.items.filter(i => i.type === "weapon" && i.flags?.["tristat-dx"]?.mechaWeapon);
   const updates = [], creates = [], deletes = [];
   for (const w of want) {
-    const found = have.find(i => i.flags.tristat.mechaWeapon === w.key);
-    if (!found) creates.push({ name: w.name, type: "weapon", img: src.img, system: { damage: w.damage, skill: w.skill, options: w.options }, flags: { tristat: { mechaWeapon: w.key } } });
+    const found = have.find(i => i.flags["tristat-dx"].mechaWeapon === w.key);
+    if (!found) creates.push({ name: w.name, type: "weapon", img: src.img, system: { damage: w.damage, skill: w.skill, options: w.options }, flags: { "tristat-dx": { mechaWeapon: w.key } } });
     else if (found.name !== w.name || Number(found._source.system.damage) !== w.damage || JSON.stringify(found._source.system.options ?? []) !== JSON.stringify(w.options))
       updates.push({ _id: found.id, name: w.name, "system.damage": w.damage, "system.options": w.options });
   }
-  for (const i of have) if (!want.some(w => w.key === i.flags.tristat.mechaWeapon)) deletes.push(i.id);
+  for (const i of have) if (!want.some(w => w.key === i.flags["tristat-dx"].mechaWeapon)) deletes.push(i.id);
   if (creates.length) await vehicle.createEmbeddedDocuments("Item", creates);
   if (updates.length) await vehicle.updateEmbeddedDocuments("Item", updates);
   if (deletes.length) await vehicle.deleteEmbeddedDocuments("Item", deletes);
@@ -96,15 +96,15 @@ export async function syncMechaWeapons(vehicle) {
 export async function makeMecha(item) {
   const character = item?.parent;
   if (character?.type !== "character" || !isMecha(item.system)) return null;
-  const linked = fromUuid(item.flags?.tristat?.vehicleActor);
+  const linked = fromUuid(item.flags?.["tristat-dx"]?.vehicleActor);
   if (linked) return linked;
   const folder = game.folders?.find(f => f.type === "Actor" && f.name === "Vehicles" && !f.folder)?.id ?? null;
   const base = obmBaseline(item.system.level);
   const vehicle = await Actor.implementation.create({ name: `${item.name} (${character.name})`, type: "vehicle", img: item.img, folder,
     ownership: vehicleOwnership(character), system: { driver: character.uuid, skill: "Piloting", health: { value: base.health, max: base.health } },
-    flags: { tristat: { mechaSource: item.uuid } } });
+    flags: { "tristat-dx": { mechaSource: item.uuid } } });
   if (!vehicle) return null;
-  await item.update({ "flags.tristat.vehicleActor": vehicle.uuid });
+  await item.update({ "flags.tristat-dx.vehicleActor": vehicle.uuid });
   await syncMechaWeapons(vehicle);
   ui.notifications.info(`${vehicle.name} made: ${character.name} pilots it.`);
   return vehicle;
@@ -112,7 +112,7 @@ export async function makeMecha(item) {
 
 /** Open the mecha, or ask for it to be made (the GM does it). */
 export function openMecha(item) {
-  const vehicle = fromUuid(item?.flags?.tristat?.vehicleActor);
+  const vehicle = fromUuid(item?.flags?.["tristat-dx"]?.vehicleActor);
   if (vehicle) return vehicle.sheet?.render(true);
   if (game.user?.isGM) return makeMecha(item);
   if (!game.users?.activeGM) return ui.notifications.warn(`A GM needs to be online to make ${item.name}'s mecha.`);
@@ -151,7 +151,7 @@ function refreshVehiclesOf(actor) {
   if (!actor || actor.type !== "character") return;
   for (const v of game.actors ?? []) {
     if (v.type !== "vehicle") continue;
-    const src = v.flags?.tristat?.mechaSource ?? "";
+    const src = v.flags?.["tristat-dx"]?.mechaSource ?? "";
     if (v.system?.driver !== actor.uuid && !src.startsWith(`${actor.uuid}.`)) continue;
     v.reset?.();
     if (v.sheet?.rendered) v.sheet.render();
@@ -162,13 +162,13 @@ export function registerMecha() {
   Hooks.on("updateItem", (item, changes, options, userId) => {
     refreshVehiclesOf(item.parent);
     if (userId !== game.user.id || !isMecha(item.system)) return;
-    const vehicle = fromUuid(item.flags?.tristat?.vehicleActor);
+    const vehicle = fromUuid(item.flags?.["tristat-dx"]?.vehicleActor);
     if (vehicle?.isOwner) syncMechaWeapons(vehicle);
     else if (vehicle && game.users?.activeGM) game.socket?.emit(SOCKET, { type: "syncMecha", uuid: vehicle.uuid });
   });
   Hooks.on("updateActor", actor => refreshVehiclesOf(actor));
   Hooks.once("ready", () => {
-    for (const v of game.actors ?? []) if (v.type === "vehicle" && v.flags?.tristat?.mechaSource) v.reset?.();
+    for (const v of game.actors ?? []) if (v.type === "vehicle" && v.flags?.["tristat-dx"]?.mechaSource) v.reset?.();
     game.socket?.on(SOCKET, async msg => {
       if (!game.users?.activeGM?.isSelf) return;
       if (msg?.type === "makeMecha") { const item = fromUuid(msg.uuid); if (item) await makeMecha(item); }

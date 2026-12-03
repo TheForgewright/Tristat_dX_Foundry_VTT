@@ -16,7 +16,7 @@ export class FudgeWindow extends HandlebarsApplicationMixin(ApplicationV2) {
     actions: { queue: FudgeWindow.#onQueue, remove: FudgeWindow.#onRemove, clear: FudgeWindow.#onClear }
   };
 
-  static PARTS = { form: { template: "systems/tristat/templates/apps/fudge.hbs" } };
+  static PARTS = { form: { template: "systems/tristat-dx/templates/apps/fudge.hbs" } };
 
   state_ = { count: 1, outcome: "success", min: 1, max: 3 };
 

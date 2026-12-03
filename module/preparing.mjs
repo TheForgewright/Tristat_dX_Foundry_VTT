@@ -11,7 +11,7 @@
  * Starting it uses some of this round's actions (asked when the character has Extra Attacks). Each
  * later round it drops by the character's actions per round (1 + Extra Attacks) at round start, while
  * Continue is ticked. At 0 it's ready: "Fire" (or the attribute switches on).
- * Stored on the character: flags.tristat.preparing = [{ id, name, kind, count, long, ref }].
+ * Stored on the character: flags["tristat-dx"].preparing = [{ id, name, kind, count, long, ref }].
  */
 import { PROGRESSION_CHARTS } from "./config.mjs";
 
@@ -46,7 +46,7 @@ export function activationPreparation(bp, secondsPerRound = 5) {
 
 /** The character's preparations. */
 export function preparations(actor) {
-  return foundry.utils.deepClone(actor?.getFlag?.("tristat", "preparing") ?? actor?.flags?.tristat?.preparing ?? []);
+  return foundry.utils.deepClone(actor?.getFlag?.("tristat-dx", "preparing") ?? actor?.flags?.["tristat-dx"]?.preparing ?? []);
 }
 
 /**
@@ -88,8 +88,8 @@ export function preparingText(p, perRound) {
 
 /** Save the list (and the status icon follows). */
 async function save(actor, list) {
-  if (list.length) await actor.setFlag("tristat", "preparing", list);
-  else await actor.unsetFlag("tristat", "preparing");
+  if (list.length) await actor.setFlag("tristat-dx", "preparing", list);
+  else await actor.unsetFlag("tristat-dx", "preparing");
   const { syncStatuses } = await import("./conditions.mjs");
   await syncStatuses(actor);
 }

@@ -9,7 +9,7 @@
  *
  * A placeholder combatant ("Round start") sits first in the tracker and holds the round until every
  * window is in; the GM moving past it closes the windows and carries everyone else's choices over.
- * State: combat.flags.tristat.roundStart = { round, waiting: [userIds], done: [userIds], closed }.
+ * State: combat.flags["tristat-dx"].roundStart = { round, waiting: [userIds], done: [userIds], closed }.
  */
 import { SYSTEM_ID } from "./settings.mjs";
 import { initiativeTotal, forceFieldState, isForceField } from "./rules.mjs";
@@ -22,7 +22,7 @@ import { attributeHandles, updateAttributes, usesOf } from "./attribute-access.m
 import { hasEffect, hasFeature } from "./rules.mjs";
 import { baneText } from "./defect-states.mjs";
 
-const SOCKET = "system.tristat";
+const SOCKET = "system.tristat-dx";
 const n = v => Number(v) || 0;
 const setting = (key, fallback) => { try { return globalThis.game?.settings?.get?.(SYSTEM_ID, key) ?? fallback; } catch { return fallback; } };
 export const PLACEHOLDER_INITIATIVE = 1000;
@@ -35,7 +35,7 @@ export const DELAYED_INITIATIVE = -1000;
 
 /** The round-start placeholder combatant, if any. */
 export function placeholderOf(combat) {
-  return (combat?.combatants ?? []).find(c => c.flags?.tristat?.placeholder) ?? null;
+  return (combat?.combatants ?? []).find(c => c.flags?.["tristat-dx"]?.placeholder) ?? null;
 }
 
 /** The connected player who decides for an actor: the first (by id) who owns it, or null (the GM). */
@@ -52,7 +52,7 @@ export function entriesForUser(combat, user, users = globalThis.game?.users ?? [
   const out = [];
   for (const c of combat?.combatants ?? []) {
     // Vehicles aren't in it: a character has to act for them.
-    if (c.flags?.tristat?.placeholder || c.isDefeated || !c.actor || c.actor.type === "vehicle") continue;
+    if (c.flags?.["tristat-dx"]?.placeholder || c.isDefeated || !c.actor || c.actor.type === "vehicle") continue;
     const decider = deciderFor(c.actor, users);
     const mine = user.isGM ? !decider : decider?.id === user.id;
     if (mine) out.push({ combatant: c, actor: c.actor });
@@ -88,7 +88,7 @@ export function decisionsFor(actor, { secondsPerRound = setting("secondsPerRound
   const fields = fieldRows(actor, energyOn, secondsPerRound);
   const attrs = attributeHandles(actor);   // attributes in containers decide the same way
   const sustained = sustainedIds(attrs, { energyOn, items });
-  const carry = actor.flags?.tristat?.energyCarry ?? {};
+  const carry = actor.flags?.["tristat-dx"]?.energyCarry ?? {};
   const energy = attrs.filter(i => sustained.has(i.id)).map(i => {
     const costs = energyCosts(i, items).sustained;
     return { id: i.id, name: i.name, active: !!i.system.energyActive, text: costs.map(costText).join(" + "),
@@ -112,7 +112,7 @@ export function decisionsFor(actor, { secondsPerRound = setting("secondsPerRound
     .filter(a => isForceField(a.name, a.system) ? !!a.system.forceField?.up : (!sustained.has(a.id) || a.system.energyActive))
     .map(a => ({ id: a.id, name: a.name }));
   // "Initiative penalty in a round it's used": a box per attribute; ticked, the roll takes it.
-  const declared = actor.flags?.tristat?.initiativePenalty?.ids ?? [];
+  const declared = actor.flags?.["tristat-dx"]?.initiativePenalty?.ids ?? [];
   const using = attrs.filter(i => hasEffect(i, "useInitiative"))
     .map(i => ({ id: i.id, name: i.name, penalty: restrictionsOf(i, sys.formulaContext).initiative, active: declared.includes(i.id) }))
     .filter(u => u.penalty > 0);
@@ -120,14 +120,14 @@ export function decisionsFor(actor, { secondsPerRound = setting("secondsPerRound
   if (n(sys.stunned)) reminders.push(`Stunned: ${sys.stunned} round${n(sys.stunned) === 1 ? "" : "s"} left`);
   const g = grappleOf(actor);
   if (g) reminders.push(g.pinned ? `Pinned by ${g.byName}` : `Held by ${g.byName}`);
-  const readied = actor.flags?.tristat?.prepared;
+  const readied = actor.flags?.["tristat-dx"]?.prepared;
   if (readied) reminders.push(`Readied defence (${readied.name}) lapses at the start of your turn`);
   const crit = n(sys.criticalInjuries?.untreated);
   if (sys.rules?.critical && crit) reminders.push(`${crit} untreated critical injur${crit === 1 ? "y" : "ies"}: costs Health at your turn`);
   if (n(sys.wound?.penalty)) reminders.push(`Wounded: ${sys.wound.penalty} to checks`);
   for (const i of attrs) { const u = usesOf(i); if (u.max > 0) reminders.push(`${i.name}: ${u.value} of ${u.max} uses left`); }
   for (const c of concentrating) reminders.push(`Concentrating to keep ${c.name} going`);
-  for (const m of actor.flags?.tristat?.mindContacts ?? []) reminders.push(`In mind combat ${m.id} with ${m.otherName}: a mind attack gives up all physical actions`);
+  for (const m of actor.flags?.["tristat-dx"]?.mindContacts ?? []) reminders.push(`In mind combat ${m.id} with ${m.otherName}: a mind attack gives up all physical actions`);
   for (const p of preparing.filter(x => x.long)) reminders.push(p.text);
   return {
     preparing: preparing.filter(p => !p.long), fields: fields.filter(f => !f.shieldOnly || f.max > 0), energy, size, phase, exposed, reminders, concentrating, using,
@@ -137,7 +137,7 @@ export function decisionsFor(actor, { secondsPerRound = setting("secondsPerRound
 
 /** The round-start state on a combat. */
 export function roundState(combat) {
-  return combat?.flags?.tristat?.roundStart ?? null;
+  return combat?.flags?.["tristat-dx"]?.roundStart ?? null;
 }
 
 /** Whether a user should have the window open now. */
@@ -208,7 +208,7 @@ export async function applyChoices(actor, choice = {}, { secondsPerRound = setti
   const ownOn = !!actor.system?.energy?.active;
   const driven = drivenPowers(actor);
   if (ownOn || driven.some(p => p.vehicle?.system?.energy?.active)) {
-    const carry = { ...(actor.flags?.tristat?.energyCarry ?? {}) };
+    const carry = { ...(actor.flags?.["tristat-dx"]?.energyCarry ?? {}) };
     const charges = [];
     if (ownOn) for (const item of attributeHandles(actor)) {   // as they are now, after this round's choices
       const on = isForceField(item.name, item.system) ? !!(actor.system.forceFields ?? []).find(f => f.id === item.id)?.up : !!item.system.energyActive;
@@ -246,7 +246,7 @@ export async function applyChoices(actor, choice = {}, { secondsPerRound = setti
     }
     const total = charges.reduce((t, c) => t + c.amount, 0);
     const have = n(actor.system.energy?.value);
-    await actor.update({ "flags.tristat.energyCarry": carry });
+    await actor.update({ "flags.tristat-dx.energyCarry": carry });
     if (total && ownOn) {
       // Shared through a link (link.mjs); never refused here: Energy stops at 0 and the GM decides what stops.
       const { takeEnergy } = await import("./link.mjs");
@@ -259,12 +259,12 @@ export async function applyChoices(actor, choice = {}, { secondsPerRound = setti
   const usingIds = Object.entries(choice.using ?? {}).filter(([, on]) => on).map(([id]) => id).filter(id => get(id));
   const penalty = usingIds.reduce((t, id) => t + restrictionsOf(get(id), actor.system?.formulaContext).initiative, 0);
   if (penalty) {
-    await actor.setFlag("tristat", "initiativePenalty", { ids: usingIds, total: penalty, names: usingIds.map(id => get(id).name) });
+    await actor.setFlag("tristat-dx", "initiativePenalty", { ids: usingIds, total: penalty, names: usingIds.map(id => get(id).name) });
     lines.push(`using ${usingIds.map(id => get(id).name).join(", ")} (initiative −${penalty})`);
-  } else if (actor.flags?.tristat?.initiativePenalty) await actor.unsetFlag("tristat", "initiativePenalty");
+  } else if (actor.flags?.["tristat-dx"]?.initiativePenalty) await actor.unsetFlag("tristat-dx", "initiativePenalty");
   // Delay: out of the order for the round (the token shows it).
-  if (!!choice.delay !== !!actor.flags?.tristat?.delayed) {
-    if (choice.delay) await actor.setFlag("tristat", "delayed", true); else await actor.unsetFlag("tristat", "delayed");
+  if (!!choice.delay !== !!actor.flags?.["tristat-dx"]?.delayed) {
+    if (choice.delay) await actor.setFlag("tristat-dx", "delayed", true); else await actor.unsetFlag("tristat-dx", "delayed");
     if (choice.delay) lines.push("delays");
   }
   const { syncStatuses } = await import("./conditions.mjs");
@@ -283,7 +283,7 @@ export async function rollInitiativeFor(actor) {
   const roll = await new Roll(`2d${die}`).evaluate();
   const sys = actor.system ?? {};
   const mb = n(sys.manoeuvre);
-  const pen = actor.flags?.tristat?.initiativePenalty;
+  const pen = actor.flags?.["tristat-dx"]?.initiativePenalty;
   const total = initiativeTotal(roll.total, sys.acv, sys.initiative, mb) - n(pen?.total);
   const parts = `${roll.total} + ACV ${n(sys.acv)}${n(sys.initiative) ? ` + ${sys.initiative}` : ""}${mb ? ` ${mb > 0 ? "+" : "−"} ${Math.abs(mb)} MB` : ""}${n(pen?.total) ? ` − ${pen.total} (${(pen.names ?? []).join(", ")})` : ""}`;
   return { roll, total, parts };
@@ -303,20 +303,20 @@ export async function readyRound(combat, user, entries, choices, { rollInitiativ
   }
   const rows = [], rolls = [], updates = [];
   for (const e of entries) {
-    const delayed = !!e.actor.flags?.tristat?.delayed;
+    const delayed = !!e.actor.flags?.["tristat-dx"]?.delayed;
     if (rollInitiative) {
       const r = await rollInitiativeFor(e.actor);
       rolls.push(r.roll);
       rows.push({ name: e.combatant.name ?? e.actor.name, img: e.combatant.img ?? e.actor.img, total: r.total, parts: r.parts, dice: await r.roll.getTooltip(), delayed });
-      updates.push({ _id: e.combatant.id, initiative: delayed ? DELAYED_INITIATIVE : r.total, "flags.tristat.initiative": r.total });
+      updates.push({ _id: e.combatant.id, initiative: delayed ? DELAYED_INITIATIVE : r.total, "flags.tristat-dx.initiative": r.total });
     } else if (delayed) {
-      updates.push({ _id: e.combatant.id, initiative: DELAYED_INITIATIVE, "flags.tristat.initiative": e.combatant.flags?.tristat?.initiative ?? e.combatant.initiative });
+      updates.push({ _id: e.combatant.id, initiative: DELAYED_INITIATIVE, "flags.tristat-dx.initiative": e.combatant.flags?.["tristat-dx"]?.initiative ?? e.combatant.initiative });
     }
   }
   if (updates.length) await combat.updateEmbeddedDocuments("Combatant", updates);
   if (rows.length) {
     const die = n(setting("dieSize", 8)) || 8;
-    const content = await foundry.applications.handlebars.renderTemplate("systems/tristat/templates/chat/initiative-card.hbs", {
+    const content = await foundry.applications.handlebars.renderTemplate("systems/tristat-dx/templates/chat/initiative-card.hbs", {
       title: `Initiative: ${user.isGM ? "GM" : user.name}`, round: combat.round, diceLabel: DIE_SIZES[die]?.label ?? `2d${die}`, rows
     });
     await ChatMessage.implementation.create({ speaker: { alias: user.name }, content, rolls, sound: CONFIG.sounds.dice });
@@ -341,7 +341,7 @@ async function ensurePlaceholder(combat) {
     return p;
   }
   const [made] = await combat.createEmbeddedDocuments("Combatant", [{ name: "Round start", img: "icons/svg/hourglass.svg",
-    initiative: PLACEHOLDER_INITIATIVE, flags: { tristat: { placeholder: true } } }]);
+    initiative: PLACEHOLDER_INITIATIVE, flags: { "tristat-dx": { placeholder: true } } }]);
   return made;
 }
 
@@ -352,20 +352,20 @@ export async function startRound(combat) {
   if (combat.round === 1) {
     for (const c of combat.combatants) {
       const a = c.actor;
-      if (!a || c.flags?.tristat?.placeholder) continue;
+      if (!a || c.flags?.["tristat-dx"]?.placeholder) continue;
       const off = attributeHandles(a).filter(i => i.system?.energyActive).map(i => ({ _id: i.id, "system.energyActive": false }));
       if (off.length) await updateAttributes(a, off);
-      if (a.flags?.tristat?.energyCarry) await a.unsetFlag("tristat", "energyCarry");
+      if (a.flags?.["tristat-dx"]?.energyCarry) await a.unsetFlag("tristat-dx", "energyCarry");
     }
   }
   // Delay lasts one round: back to their own initiative.
   const restore = [];
   for (const c of combat.combatants) {
-    if (!c.actor?.flags?.tristat?.delayed) continue;
-    await c.actor.unsetFlag("tristat", "delayed");
+    if (!c.actor?.flags?.["tristat-dx"]?.delayed) continue;
+    await c.actor.unsetFlag("tristat-dx", "delayed");
     const { syncStatuses } = await import("./conditions.mjs");
     await syncStatuses(c.actor);
-    if (c.flags?.tristat?.initiative !== undefined) restore.push({ _id: c.id, initiative: c.flags.tristat.initiative });
+    if (c.flags?.["tristat-dx"]?.initiative !== undefined) restore.push({ _id: c.id, initiative: c.flags["tristat-dx"].initiative });
   }
   if (restore.length) await combat.updateEmbeddedDocuments("Combatant", restore);
   // Who's asked: users with actors in the combat (with "once per combat", after round 1, only those with a decision).
@@ -381,14 +381,14 @@ export async function startRound(combat) {
   if (!waiting.length) {
     // Nobody to ask: no hold, and the first character's turn starts now.
     await placeholderOf(combat)?.delete();
-    await combat.setFlag("tristat", "roundStart", { ...state, closed: true });
+    await combat.setFlag("tristat-dx", "roundStart", { ...state, closed: true });
     if (combat.turn !== 0) await combat.update({ turn: 0 }, { turnEvents: false });
     const { runTurnStart } = await import("./conditions.mjs");
     await runTurnStart(combat.combatant?.actor);
     return;
   }
   const p = await ensurePlaceholder(combat);
-  await combat.setFlag("tristat", "roundStart", state);
+  await combat.setFlag("tristat-dx", "roundStart", state);
   await p.update({ name: waitingName(combat, state) });
   // The round starts on the placeholder.
   const idx = combat.turns.findIndex(t => t.id === p.id);
@@ -410,7 +410,7 @@ async function markReady(combat, userId) {
   state.done.push(userId);
   const allIn = state.waiting.every(id => state.done.includes(id));
   if (allIn) state.closed = true;
-  await combat.setFlag("tristat", "roundStart", state);
+  await combat.setFlag("tristat-dx", "roundStart", state);
   const p = placeholderOf(combat);
   if (p) await p.update({ name: waitingName(combat, state) });
   if (allIn) await roundStartDone(combat);
@@ -425,7 +425,7 @@ export async function closeRound(combat) {
   const state = foundry.utils.deepClone(roundState(combat));
   if (!state || state.closed) return;
   state.closed = true;
-  await combat.setFlag("tristat", "roundStart", state);
+  await combat.setFlag("tristat-dx", "roundStart", state);
   const late = state.waiting.filter(id => !state.done.includes(id));
   for (const id of late) {
     const user = game.users.get(id);
@@ -455,8 +455,8 @@ export async function takeTurnNow(combat, combatant) {
   const current = combat.combatant;
   const at = n(current?.initiative) - 0.01;
   await combatant.update({ initiative: at });
-  if (combatant.actor?.flags?.tristat?.delayed) {
-    await combatant.actor.unsetFlag("tristat", "delayed");
+  if (combatant.actor?.flags?.["tristat-dx"]?.delayed) {
+    await combatant.actor.unsetFlag("tristat-dx", "delayed");
     const { syncStatuses } = await import("./conditions.mjs");
     await syncStatuses(combatant.actor);
   }
@@ -521,13 +521,13 @@ export function registerRoundStart() {
       const p = placeholderOf(combat);
       if ("turn" in (changes ?? {}) && state && !state.closed && state.round === combat.round && p && combat.combatant?.id !== p.id) await closeRound(combat);
     }
-    if (foundry.utils.hasProperty(changes ?? {}, "flags.tristat.roundStart") || "round" in (changes ?? {})) await syncWindow(combat);
+    if (foundry.utils.hasProperty(changes ?? {}, "flags.tristat-dx.roundStart") || "round" in (changes ?? {})) await syncWindow(combat);
   });
   // Combat over: windows close; the placeholder goes with the combat.
   Hooks.on("deleteCombat", async combat => {
     const { RoundStartWindow } = await import("./apps/round-start.mjs");
     RoundStartWindow.closeFor(combat);
-    if (game.users.activeGM?.isSelf) for (const c of game.actors ?? []) if (c.flags?.tristat?.delayed) await c.unsetFlag("tristat", "delayed");
+    if (game.users.activeGM?.isSelf) for (const c of game.actors ?? []) if (c.flags?.["tristat-dx"]?.delayed) await c.unsetFlag("tristat-dx", "delayed");
   });
   // Placeholder: no initiative roll, no turn of its own for anyone but the GM to see through.
   Hooks.on("renderCombatTracker", (app, html) => decorateTracker(html));
@@ -557,8 +557,8 @@ function decorateTracker(html) {
   for (const li of root.querySelectorAll("[data-combatant-id]")) {
     const c = combat.combatants.get(li.dataset.combatantId);
     if (!c) continue;
-    if (c.flags?.tristat?.placeholder) { li.classList.add("tristat-placeholder"); li.querySelectorAll(".combatant-control[data-action='rollInitiative'], .token-initiative button").forEach(b => b.remove()); continue; }
-    if (!c.actor?.flags?.tristat?.delayed || !c.isOwner) continue;
+    if (c.flags?.["tristat-dx"]?.placeholder) { li.classList.add("tristat-placeholder"); li.querySelectorAll(".combatant-control[data-action='rollInitiative'], .token-initiative button").forEach(b => b.remove()); continue; }
+    if (!c.actor?.flags?.["tristat-dx"]?.delayed || !c.isOwner) continue;
     const button = (root.ownerDocument ?? document).createElement("button");   // the tracker may be in a detached window (V14)
     button.type = "button";
     button.className = "tristat-take-turn inline-control";

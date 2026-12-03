@@ -281,7 +281,7 @@ export function itemMigration(item) {
     const tidy = tidyEffects("gear", src);
     // A compendium vehicle's gear entry: the plain Vehicle effect, for its attach panel.
     const effects = tidy?.["system.effects"] ?? src.effects ?? [];
-    const isVehicle = !!(item.flags?.tristat?.vehicleSource) && !effects.some(e => ["vehicle", "vehicleGadget"].includes(e?.target));
+    const isVehicle = !!(item.flags?.["tristat-dx"]?.vehicleSource) && !effects.some(e => ["vehicle", "vehicleGadget"].includes(e?.target));
     if (!tidy && !isVehicle) return null;
     return { _id: item.id ?? item._id, ...(tidy ?? {}), ...(isVehicle ? { "system.effects": [...effects, { target: "vehicle", feature: "", scale: "level", amount: 1, formula: "", per: "use" }] } : {}) };
   }

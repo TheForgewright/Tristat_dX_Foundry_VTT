@@ -70,7 +70,7 @@ export function ongoingAtTurnStart(actor, health) {
     notes.push(`regenerates ${to - h} Health (${h} → ${to})`);
     h = to;
   }
-  const burns = actor.flags?.tristat?.burning ?? [];
+  const burns = actor.flags?.["tristat-dx"]?.burning ?? [];
   if (burns.length) {
     const total = burns.reduce((t, b) => t + (Number(b.amount) || 0), 0);
     h -= total;
@@ -85,7 +85,7 @@ export function ongoingAtTurnStart(actor, health) {
     h -= b.damage;
     notes.push(`takes ${b.damage} from ${b.name} (${{ touch: "touching it", near: "near it", ingested: "ingested" }[b.contact] ?? "touching it"}${b.tags.length ? `; ${b.tags.join(", ")}` : ""}; nothing protects against it)`);
   }
-  const timed = actor.flags?.tristat?.timed ?? [];
+  const timed = actor.flags?.["tristat-dx"]?.timed ?? [];
   if (timed.length) {
     const left = timed.map(t => ({ ...t, rounds: (Number(t.rounds) || 0) - 1 }));
     for (const t of left) if (t.rounds <= 0) notes.push(`is no longer ${t.name}`);
@@ -120,9 +120,9 @@ export function durationRounds(text, secondsPerRound = 5) {
 
 /** Put a timed condition on a character (GM through the socket when the clicker doesn't own it). */
 export async function applyTimed(actor, { name, rounds, source }) {
-  const list = [...(actor.flags?.tristat?.timed ?? []), { id: foundry.utils.randomID(), name, rounds: Math.max(1, Number(rounds) || 1), source: source ?? "" }];
-  if (actor.isOwner) await actor.update({ "flags.tristat.timed": list });
-  else if (game.users?.activeGM) game.socket?.emit("system.tristat", { type: "updateActor", uuid: actor.uuid, changes: { "flags.tristat.timed": list } });
+  const list = [...(actor.flags?.["tristat-dx"]?.timed ?? []), { id: foundry.utils.randomID(), name, rounds: Math.max(1, Number(rounds) || 1), source: source ?? "" }];
+  if (actor.isOwner) await actor.update({ "flags.tristat-dx.timed": list });
+  else if (game.users?.activeGM) game.socket?.emit("system.tristat-dx", { type: "updateActor", uuid: actor.uuid, changes: { "flags.tristat-dx.timed": list } });
   else return ui.notifications.warn(`A GM needs to be online to change ${actor.name}.`);
   return ChatMessage.implementation.create({ speaker: ChatMessage.implementation.getSpeaker({ actor }),
     content: `<div class="tristat chat-card"><p>${actor.name} is ${name} for ${Math.max(1, Number(rounds) || 1)} round${Number(rounds) === 1 ? "" : "s"}${source ? ` (${source})` : ""}. It counts down at the start of their turn.</p></div>` });

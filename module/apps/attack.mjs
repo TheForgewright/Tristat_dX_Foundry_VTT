@@ -68,7 +68,7 @@ export function attackSource(actor, { weaponId, skill, attributePath, vehicleUui
 
 /** What can be thrown from the inventory: weapons, armour and gear (not vehicles). */
 export function throwableItems(actor) {
-  return (actor.items ?? []).filter(i => ["weapon", "armor", "gear"].includes(i.type) && !i.flags?.tristat?.vehicleSource && !i.flags?.tristat?.vehicleActor);
+  return (actor.items ?? []).filter(i => ["weapon", "armor", "gear"].includes(i.type) && !i.flags?.["tristat-dx"]?.vehicleSource && !i.flags?.["tristat-dx"]?.vehicleActor);
 }
 
 /**
@@ -133,7 +133,7 @@ export function attackBase(actor, src) {
  * roll it anyway. `paidNotes`: rolled anyway, its costs were taken already (these are their card lines).
  */
 export async function rollAttack(actor, src, options, extraNotes = [], { ref = null, prepId = "", paidNotes = null } = {}) {
-  const saKey = src.weapon?.getFlag?.("tristat", "specialAttack");
+  const saKey = src.weapon?.getFlag?.("tristat-dx", "specialAttack");
   const used = src.attribute ? attributeItem(actor, src) : saKey ? attributeAt(actor.items, saKey) : null;
   let costs = paidNotes;
   if (!costs) {
@@ -188,7 +188,7 @@ export async function rollAttack(actor, src, options, extraNotes = [], { ref = n
       const { durationRounds } = await import("../ongoing.mjs");
       const { pmvMeaning } = await import("../rules.mjs");
       const pm = (at?.system ?? at)?.pmvs ?? {};
-      let spr = 5; try { spr = Number(game.settings.get("tristat", "secondsPerRound")) || 5; } catch { spr = 5; }
+      let spr = 5; try { spr = Number(game.settings.get("tristat-dx", "secondsPerRound")) || 5; } catch { spr = 5; }
       plan.timed = { ...kind, rounds: durationRounds(pmvMeaning("duration", pm.duration, !!pm.reversed?.duration), spr) ?? 1 };
     }
   }
@@ -239,7 +239,7 @@ export class AttackWindow extends HandlebarsApplicationMixin(ApplicationV2) {
     actions: { rollAttack: AttackWindow.#onRoll, startPreparing: AttackWindow.#onStartPreparing, prepareAttack: AttackWindow.#onPrepare, startCombination: AttackWindow.#onStartCombination, showSection: AttackWindow.#onShowSection, toggleMassiveDamage: AttackWindow.#onToggleMassiveDamage, toggleAttached: AttackWindow.#onToggleAttached }
   };
 
-  static PARTS = { form: { template: "systems/tristat/templates/apps/attack.hbs" } };
+  static PARTS = { form: { template: "systems/tristat-dx/templates/apps/attack.hbs" } };
 
   /** @param {Actor} actor  @param {{weaponId?:string, skill?:string}} ref */
   constructor(actor, ref, options = {}) {
@@ -291,7 +291,7 @@ export class AttackWindow extends HandlebarsApplicationMixin(ApplicationV2) {
       situation: Object.entries(SITUATION_OPTIONS).filter(([key]) => key !== "movement").map(([key, cfg]) => ({ key, label: cfg.label, value: o[key], choices: Object.fromEntries(Object.entries(cfg.choices).map(([k, c]) => [k, c[0]])) })),
       massiveDamage: massive.map(md => ({ ...md, counted: counted.has(md.id) })),
       attached,
-      prepared: this.actor.getFlag?.("tristat", "prepared") ?? null,
+      prepared: this.actor.getFlag?.("tristat-dx", "prepared") ?? null,
       final: base + (plan?.mod ?? 0),
       // Section buttons, radio-style: how many choices in each are set away from the default.
       sections: [
@@ -307,7 +307,7 @@ export class AttackWindow extends HandlebarsApplicationMixin(ApplicationV2) {
       // Slow (p. 36): Start preparing until a preparation for it exists, then Fire.
       slow: this.#slow(src),
       // Combination Attack (p. 15): from a Special Attack weapon, for a character with the attribute.
-      canCombine: !!src?.weapon?.getFlag?.("tristat", "specialAttack") && combinationLevel(this.actor) > 0
+      canCombine: !!src?.weapon?.getFlag?.("tristat-dx", "specialAttack") && combinationLevel(this.actor) > 0
     };
   }
 
@@ -410,7 +410,7 @@ export class AttackWindow extends HandlebarsApplicationMixin(ApplicationV2) {
     const plan = attackPlan(this.options_, src.kind);
     const adj = grappleAdjust(this.actor, this.options_, src.kind);
     const rollTarget = attackBase(this.actor, src) + plan.mod + adj.mod;
-    await this.actor.setFlag("tristat", "prepared", { ...this.ref, name: src.name, options: { ...this.options_ },
+    await this.actor.setFlag("tristat-dx", "prepared", { ...this.ref, name: src.name, options: { ...this.options_ },
       targetUuid: target.uuid, targetName: target.name, rollTarget, kind: src.kind, resist: !!src.attribute });
     await syncStatuses(this.actor);
     await ChatMessage.implementation.create({ speaker: ChatMessage.implementation.getSpeaker({ actor: this.actor }),

@@ -759,7 +759,7 @@ export function attachedEffectText(entry) {
 
 /** Whether a weapon was made from a Special Attack with Add to Weapons (it follows that attack). Pure. */
 export function isSpecialAttackWeapon(item) {
-  return item?.type === "weapon" && !!(item.flags?.tristat?.specialAttack ?? item.getFlag?.("tristat", "specialAttack"));
+  return item?.type === "weapon" && !!(item.flags?.["tristat-dx"]?.specialAttack ?? item.getFlag?.("tristat-dx", "specialAttack"));
 }
 
 /**
@@ -852,7 +852,7 @@ export function buffItems(actor) {
 
 /** A buff's record: source, same-buff key, duration, what a Transfer replaces, who gave it. Pure. */
 export function buffInfo(item) {
-  return item?.flags?.tristat?.buff ?? {};
+  return item?.flags?.["tristat-dx"]?.buff ?? {};
 }
 
 /**
@@ -863,7 +863,7 @@ export function buffInfo(item) {
 export function suppressedKeys(actor) {
   const out = switchedOffKeys(actor?.items);
   for (const b of buffItems(actor)) if (b.system?.buffActive !== false && !out.has(b.id)) for (const k of buffInfo(b).replaces ?? []) out.add(k);
-  for (const l of Object.values(actor?.flags?.tristat?.lent ?? {})) {
+  for (const l of Object.values(actor?.flags?.["tristat-dx"]?.lent ?? {})) {
     let alive = true;
     if (l?.buffUuid && typeof globalThis.fromUuidSync === "function") { try { alive = !!globalThis.fromUuidSync(l.buffUuid); } catch { alive = true; } }
     if (alive) for (const k of l?.keys ?? []) out.add(k);
@@ -1208,7 +1208,7 @@ export function damageMultiplier(die, roll) {
  */
 export function isNaturalWeapon(item) {
   return (item?.system?.options ?? []).some(o => o.group === "saAbility" && o.key === "naturalWeapon")
-    || !!(item?.getFlag?.("tristat", "naturalWeapon") ?? item?.flags?.tristat?.naturalWeapon);
+    || !!(item?.getFlag?.("tristat-dx", "naturalWeapon") ?? item?.flags?.["tristat-dx"]?.naturalWeapon);
 }
 
 /** Whether a weapon is Muscle-Powered (its Special Attack ability; book p. 34). */
@@ -1272,7 +1272,7 @@ export function linkedFollowers(items, masterKey) {
  * written to the weapon. Null when the weapon isn't linked or its attack is gone. Pure.
  */
 export function linkedAttack(actor, weapon) {
-  const key = weapon?.getFlag?.("tristat", "specialAttack") ?? weapon?.flags?.tristat?.specialAttack;
+  const key = weapon?.getFlag?.("tristat-dx", "specialAttack") ?? weapon?.flags?.["tristat-dx"]?.specialAttack;
   if (!key) return null;
   const attr = attributeByKey(actor?.items, key);
   if (!attr) return null;
@@ -1284,7 +1284,7 @@ export function linkedAttack(actor, weapon) {
 }
 
 export function specialAttackBoost(actor, weapon) {
-  const key = weapon?.getFlag?.("tristat", "specialAttack") ?? weapon?.flags?.tristat?.specialAttack;
+  const key = weapon?.getFlag?.("tristat-dx", "specialAttack") ?? weapon?.flags?.["tristat-dx"]?.specialAttack;
   const b = key ? actor?.system?.boosts?.[key] : null;
   if (!b) return null;
   const attr = attributeByKey(actor.items, key);

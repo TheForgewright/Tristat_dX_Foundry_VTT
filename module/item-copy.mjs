@@ -18,7 +18,7 @@ function cleanEntry(entry) {
     if (sys.switchedOff !== undefined) sys.switchedOff = false;
     if (Array.isArray(sys.contents)) sys.contents.forEach(cleanEntry);
   }
-  const t = entry.flags?.tristat;
+  const t = entry.flags?.["tristat-dx"];
   if (t) { delete t.buff; delete t.specialAttack; }
   return entry;
 }
@@ -48,7 +48,7 @@ export function worldCopyChanges(source) {
     if (source?.system?.[key] === undefined) continue;
     if (JSON.stringify(source.system[key]) !== JSON.stringify(clean.system[key])) changes[`system.${key}`] = clean.system[key];
   }
-  for (const flag of ["buff", "specialAttack"]) if (source?.flags?.tristat?.[flag] !== undefined) changes[`flags.tristat.-=${flag}`] = null;
+  for (const flag of ["buff", "specialAttack"]) if (source?.flags?.["tristat-dx"]?.[flag] !== undefined) changes[`flags.tristat-dx.-=${flag}`] = null;
   return Object.keys(changes).length ? changes : null;
 }
 

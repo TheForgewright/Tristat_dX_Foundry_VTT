@@ -30,14 +30,14 @@ export class SplashScreen extends HandlebarsApplicationMixin(ApplicationV2) {
     actions: { dismiss: SplashScreen.#onDismiss }
   };
 
-  static PARTS = { body: { template: "systems/tristat/templates/apps/splash.hbs" } };
+  static PARTS = { body: { template: "systems/tristat-dx/templates/apps/splash.hbs" } };
 
   async _prepareContext() {
     return {
       version: game.system.version,
       legal: LEGAL_LINES,
       links: LEGAL_LINKS,
-      hidden: game.settings.get("tristat", "splashHiddenFor") === game.system.version
+      hidden: game.settings.get("tristat-dx", "splashHiddenFor") === game.system.version
     };
   }
 
@@ -45,7 +45,7 @@ export class SplashScreen extends HandlebarsApplicationMixin(ApplicationV2) {
   async _onRender(context, options) {
     await super._onRender(context, options);
     this.element.querySelector('input[name="hide"]')?.addEventListener("change", event =>
-      game.settings.set("tristat", "splashHiddenFor", event.target.checked ? game.system.version : ""));
+      game.settings.set("tristat-dx", "splashHiddenFor", event.target.checked ? game.system.version : ""));
   }
 
   static #onDismiss() {
@@ -55,8 +55,8 @@ export class SplashScreen extends HandlebarsApplicationMixin(ApplicationV2) {
 
 /** Settings, the reopen button, and showing it once the world is ready. */
 export function registerSplash() {
-  game.settings.register("tristat", "splashHiddenFor", { scope: "client", config: false, type: String, default: "" });
-  game.settings.registerMenu("tristat", "legalMenu", {
+  game.settings.register("tristat-dx", "splashHiddenFor", { scope: "client", config: false, type: String, default: "" });
+  game.settings.registerMenu("tristat-dx", "legalMenu", {
     name: "Legal and credits",
     label: "Show",
     hint: "The copyright and trademark notice.",
@@ -65,7 +65,7 @@ export function registerSplash() {
     restricted: false
   });
   Hooks.once("ready", () => {
-    if (game.settings.get("tristat", "splashHiddenFor") === game.system.version) return;
+    if (game.settings.get("tristat-dx", "splashHiddenFor") === game.system.version) return;
     new SplashScreen().render(true);
   });
 }

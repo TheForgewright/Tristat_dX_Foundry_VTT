@@ -106,7 +106,7 @@
       <label>Cost <input type="text" name="system.cost" value="{{source.cost}}" placeholder="e.g. 50 gp"></label>
       {{#unless isVehicleItem}}<label>Current HP <input type="number" name="system.hp.value" value="{{source.hp.value}}" min="0"></label>
       <label>Max HP <input type="number" name="system.hp.max" value="{{source.hp.max}}" min="0"></label>{{/unless}}
-      {{#if vehicleLink}}<label title="The vehicle this item stands for. Pick an existing one to take it over (its owners get Owner on it; a GM must be online); None makes a new one from the line's car button">Vehicle <select name="flags.tristat.vehicleActor">{{selectOptions vehicleLink.choices selected=vehicleLink.selected}}</select></label>{{/if}}
+      {{#if vehicleLink}}<label title="The vehicle this item stands for. Pick an existing one to take it over (its owners get Owner on it; a GM must be online); None makes a new one from the line's car button">Vehicle <select name="flags.tristat-dx.vehicleActor">{{selectOptions vehicleLink.choices selected=vehicleLink.selected}}</select></label>{{/if}}
       {{#if isVehicleItem}}<p class="hint wide">Its Health, Armour and the rest are on the vehicle itself (the car link on the character's equipment line).</p>{{else}}
       <label class="toggle-inline" title="It can be used for a Block Defence, like a shield"><span><input type="checkbox" name="system.canBlock" {{checked source.canBlock}}> Can block like a shield</span></label>
       {{#if source.canBlock}}<label>Armour when blocking <input type="number" name="system.blockArmour" value="{{source.blockArmour}}" min="0"></label>

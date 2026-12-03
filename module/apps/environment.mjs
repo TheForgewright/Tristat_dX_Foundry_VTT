@@ -45,7 +45,7 @@ export class EnvironmentDamage extends HandlebarsApplicationMixin(ApplicationV2)
     actions: { apply: EnvironmentDamage.#onApply }
   };
 
-  static PARTS = { form: { template: "systems/tristat/templates/apps/environment.hbs" } };
+  static PARTS = { form: { template: "systems/tristat-dx/templates/apps/environment.hbs" } };
 
   state_ = { kind: "fall", metres: 10, kph: 50, amount: 20, bypass: false, breakFall: false, knockMetres: 20, objectArmour: 10, objectName: "", what: "", tags: [] };
 
@@ -55,8 +55,8 @@ export class EnvironmentDamage extends HandlebarsApplicationMixin(ApplicationV2)
     return [...new Set(actors)];
   }
 
-  #mode() { return game.settings.get("tristat", "damageTypeMode"); }
-  #list() { return game.settings.get("tristat", "damageTypeList"); }
+  #mode() { return game.settings.get("tristat-dx", "damageTypeMode"); }
+  #list() { return game.settings.get("tristat-dx", "damageTypeList"); }
 
   async _prepareContext() {
     const s = this.state_;

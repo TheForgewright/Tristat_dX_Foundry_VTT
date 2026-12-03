@@ -113,14 +113,14 @@ export function registerChatListeners() {
         event.preventDefault();
         event.stopPropagation();
         lockMessage(message);   // defended: no Divine Relationship re-roll of the attack after this
-        Hooks.callAll("tristat.defend", message.flags?.tristat?.attack ?? null);
+        Hooks.callAll("tristat.defend", message.flags?.["tristat-dx"]?.attack ?? null);
       });
     }
     for (const button of html.querySelectorAll(".tristat.chat-card button.resist")) {
       button.addEventListener("click", event => {
         event.preventDefault();
         event.stopPropagation();
-        const attack = message.flags?.tristat?.attack;
+        const attack = message.flags?.["tristat-dx"]?.attack;
         if (!attack) return;
         const actors = defendingActors();
         if (!actors.length) return ui.notifications.warn("Select the token (or tokens) resisting, then click Resist.");
@@ -159,7 +159,7 @@ function worldDice() {
  * @param {string} [p.failText]     default "Failure"
  * @param {(roll:number, outcome:object) => string[]} [p.notes]  extra lines under the check
  * @param {object} [p.damage]       { amount, acv, source, detail } — damage before ACV (e.g. "weapon"). Not rolled
- *                                  here: a hit keeps it on the card (flags.tristat.attack.hit) and the damage is
+ *                                  here: a hit keeps it on the card (flags["tristat-dx"].attack.hit) and the damage is
  *                                  rolled when the hit lands (rollHitDamage), after the defence
  * @param {Function} [p.land]       async (roll, outcome) => { damage, notes, buttons, rolls }: a hit landing
  *                                  because of this check (a failed defence or resistance) — its damage roll
@@ -178,7 +178,7 @@ export async function postCheck(actor, args) {
     sound: CONFIG.sounds.dice,
     // A secret roll (Notice, p. 60): only the GM sees it.
     ...(args.whisper ? { whisper: args.whisper, blind: args.blind !== false } : {}),
-    flags: { tristat: built.flags }
+    flags: { "tristat-dx": built.flags }
   });
   // Divine Relationship re-rolls: this client keeps what it needs to roll the card again.
   if (message?.id && built.flags.reroll?.ok) rememberCheck(message.id, actor, args);
@@ -206,7 +206,7 @@ export async function buildCheck(actor, { title, subtitle, img, target, successT
   const landed = land ? await land(roll.total, outcome) : null;
   if (landed?.rolls?.length) rolls.push(...landed.rolls);
 
-  const content = await foundry.applications.handlebars.renderTemplate("systems/tristat/templates/chat/roll-card.hbs", {
+  const content = await foundry.applications.handlebars.renderTemplate("systems/tristat-dx/templates/chat/roll-card.hbs", {
     title, subtitle, img,
     diceLabel: dice.label,
     roll: roll.total,
@@ -386,7 +386,7 @@ export async function landHit(attack, target) {
 /** A hit card with no check of its own (no defence, or a readied defence that failed): the damage roll and Apply hit. */
 export async function postHitCard(actor, target, attack, { title, notes = [] } = {}) {
   const r = await landHit(attack, target);
-  const content = await foundry.applications.handlebars.renderTemplate("systems/tristat/templates/chat/roll-card.hbs", {
+  const content = await foundry.applications.handlebars.renderTemplate("systems/tristat-dx/templates/chat/roll-card.hbs", {
     title, subtitle: `${attack.name || "An attack"}${attack.attackerName ? ` from ${attack.attackerName}` : ""}`, img: actor.img,
     diceLabel: worldDice().label, noCheck: true, notes, damage: r.damage, landNotes: r.notes, buttons: r.buttons, options: []
   });
@@ -533,7 +533,7 @@ export async function damageThrownItem(uuid, damage) {
   if (!item) return ui.notifications.warn("That item is no longer in the inventory.");
   const wear = blockWear(item, damage, 0);
   if (item.isOwner) await item.update(wear.changes);
-  else if (game.users?.activeGM) game.socket?.emit("system.tristat", { type: "updateItem", uuid, changes: wear.changes });
+  else if (game.users?.activeGM) game.socket?.emit("system.tristat-dx", { type: "updateItem", uuid, changes: wear.changes });
   else return ui.notifications.warn(`A GM needs to be online to damage ${item.name}.`);
   return ChatMessage.implementation.create({ speaker: ChatMessage.implementation.getSpeaker({ actor: item.parent }),
     content: `<div class="tristat chat-card"><p>Thrown for ${damage} damage. ${wear.note}</p></div>` });
@@ -544,7 +544,7 @@ async function breakWeapon(uuid) {
   const item = globalThis.fromUuidSync?.(uuid);
   if (!item) return;
   if (item.isOwner) return item.update({ "system.blockDamage.destroyed": true });
-  game.socket?.emit("system.tristat", { type: "updateItem", uuid, changes: { "system.blockDamage.destroyed": true } });
+  game.socket?.emit("system.tristat-dx", { type: "updateItem", uuid, changes: { "system.blockDamage.destroyed": true } });
 }
 
 /**
@@ -690,7 +690,7 @@ export async function applyHit(damage, { knockback = null, actorUuid = null, ign
     r.notes.push(...conv.notes);
     // Burning (p. 33): got past Armour, so it keeps burning for five rounds (at the start of each of its turns).
     if (burn > 0 && r.taken > 0) {
-      await actor.update({ "flags.tristat.burning": [...(actor.flags?.tristat?.burning ?? []), { source: burnSource || "Burning", amount: burn, rounds: 5 }] });
+      await actor.update({ "flags.tristat-dx.burning": [...(actor.flags?.["tristat-dx"]?.burning ?? []), { source: burnSource || "Burning", amount: burn, rounds: 5 }] });
       r.notes.push(`Burning: ${burn} more damage at the start of each of ${actor.name}'s next five turns; Armour doesn't help (p. 33).`);
     }
     const parts = [...r.notes];
@@ -700,7 +700,7 @@ export async function applyHit(damage, { knockback = null, actorUuid = null, ign
       ${parts.map(p => `<p class="card-note">${p}</p>`).join("")}
       ${shockButton(r.shock, attacker, actor)}
       ${conv.buttons}
-      ${(actor.flags?.tristat?.mindContacts ?? []).some(c => c.initiator) ? `<p class="card-actions"><button type="button" class="mind-break-hit gm-only" data-actor-uuid="${actor.uuid}" title="Physical damage can break a mind contact (p. 71): the GM decides"><i class="fa-solid fa-link-slash"></i> Break ${actor.name}'s mind contact</button></p>` : ""}
+      ${(actor.flags?.["tristat-dx"]?.mindContacts ?? []).some(c => c.initiator) ? `<p class="card-actions"><button type="button" class="mind-break-hit gm-only" data-actor-uuid="${actor.uuid}" title="Physical damage can break a mind contact (p. 71): the GM decides"><i class="fa-solid fa-link-slash"></i> Break ${actor.name}'s mind contact</button></p>` : ""}
       ${injury ? `<p class="card-actions"><button type="button" class="critical-injury" data-actor-uuid="${actor.uuid}" title="Damage over Shock from an attack that breaks the skin (bullet, blade, arrow...) is a critical injury (book p. 70)"><i class="fa-solid fa-droplet"></i> It broke the skin: critical injury</button></p>` : ""}</div>`;
     await ChatMessage.implementation.create({ speaker: ChatMessage.implementation.getSpeaker({ actor }), content });
     if (linkKey && attacker) await offerLinked(attacker, linkKey, actor, r.taken + (Number(r.absorbed) || 0) > 0);
@@ -746,7 +746,7 @@ export async function rollLinkedAttack(actor, weapon, target, master = "") {
   const vehicle = weapon.parent?.type === "vehicle" ? weapon.parent : null;
   const paid = await payEnergy(actor, useCosts(actor, { weapon }), { vehicle });
   if (paid === null) return null;
-  const saKey = weapon.getFlag?.("tristat", "specialAttack");
+  const saKey = weapon.getFlag?.("tristat-dx", "specialAttack");
   const used = saKey ? attributeAt(actor.items, saKey) : null;
   let restricted = [];
   if (used) { const { useRestrictionsFor } = await import("./use-effects.mjs"); restricted = (await useRestrictionsFor(actor, used, {}))?.lines ?? []; }
@@ -1002,7 +1002,7 @@ export async function rollInitiative(actor) {
   const roll = await new Roll(dice.formula).evaluate();
   const mb = Number(actor.system.manoeuvre) || 0;   // driving a vehicle: its Manoeuvre Bonus (p. 78)
   const total = initiativeTotal(roll.total, actor.system.acv, actor.system.initiative, mb);
-  const content = await foundry.applications.handlebars.renderTemplate("systems/tristat/templates/chat/roll-card.hbs", {
+  const content = await foundry.applications.handlebars.renderTemplate("systems/tristat-dx/templates/chat/roll-card.hbs", {
     title: "Initiative", subtitle: "Not in a combat", img: actor.img, diceLabel: dice.label,
     noTarget: true, roll: total, rollDice: await roll.getTooltip(),
     notes: [`Dice ${roll.total} + ACV ${actor.system.acv} + initiative ${actor.system.initiative}${mb ? ` ${mb > 0 ? "+" : "−"} ${Math.abs(mb)} Manoeuvre Bonus (${actor.system.drivenVehicle?.name ?? "vehicle"})` : ""}`],

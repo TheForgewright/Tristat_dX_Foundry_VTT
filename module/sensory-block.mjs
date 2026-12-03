@@ -54,7 +54,7 @@ export function blockedSenses(actor) {
   const out = {};
   for (const b of actor?.items ?? []) {
     if (b?.type !== "attribute" || b.system?.nesting !== "buff" || b.system?.buffActive === false) continue;
-    for (const [k, v] of Object.entries(b.flags?.tristat?.buff?.blocksSenses ?? {})) out[k] = (out[k] ?? 0) + n(v);
+    for (const [k, v] of Object.entries(b.flags?.["tristat-dx"]?.buff?.blocksSenses ?? {})) out[k] = (out[k] ?? 0) + n(v);
   }
   return out;
 }
@@ -89,7 +89,7 @@ export async function useSensoryBlock(actor, key) {
   const targets = [...(game.user?.targets ?? [])].map(t => t.actor).filter(Boolean);
   if (!targets.length) return ui.notifications.warn("Target the tokens inside the field first.");
   let spr = 5;
-  try { spr = Number(game.settings.get("tristat", "secondsPerRound")) || 5; } catch { /* default */ }
+  try { spr = Number(game.settings.get("tristat-dx", "secondsPerRound")) || 5; } catch { /* default */ }
   const rank = n(attr.system?.pmvs?.duration);
   const def = durationFromPmv(rank, spr);
   const kinds = Object.entries(BUFF_DURATIONS).map(([k, l]) => `<option value="${k}"${k === def.kind ? " selected" : ""}>${l}</option>`).join("");
@@ -111,7 +111,7 @@ export async function useSensoryBlock(actor, key) {
   for (const t of targets) {
     const offer = sensoryBlockOffer(actor, attr, t, duration);
     if (t.isOwner) { await applyBuff(t, offer); done.push(t.name); }
-    else if (game.users?.activeGM) { game.socket?.emit("system.tristat", { type: "applyBuff", uuid: t.uuid, offer, from: game.user.id }); done.push(t.name); }
+    else if (game.users?.activeGM) { game.socket?.emit("system.tristat-dx", { type: "applyBuff", uuid: t.uuid, offer, from: game.user.id }); done.push(t.name); }
   }
   const missed = targets.map(t => t.name).filter(nm => !done.includes(nm));
   await ChatMessage.implementation.create({ speaker: ChatMessage.implementation.getSpeaker({ actor }),

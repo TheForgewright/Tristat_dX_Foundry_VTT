@@ -131,11 +131,11 @@ export async function updateAttributes(actor, updates) {
   const before = nested.length ? attributeHandles(actor) : [];
   if (top.length) {
     if (actor.isOwner) await actor.updateEmbeddedDocuments("Item", top);
-    else for (const u of top) { const { _id, ...changes } = u; game.socket?.emit("system.tristat", { type: "updateItem", uuid: actor.items.get(_id)?.uuid, changes }); }
+    else for (const u of top) { const { _id, ...changes } = u; game.socket?.emit("system.tristat-dx", { type: "updateItem", uuid: actor.items.get(_id)?.uuid, changes }); }
   }
   for (const { root, contents } of nestedUpdates(actor, nested).values()) {
     if (root.isOwner ?? actor.isOwner) await root.update({ "system.contents": contents });
-    else game.socket?.emit("system.tristat", { type: "updateItem", uuid: root.uuid, changes: { "system.contents": contents } });
+    else game.socket?.emit("system.tristat-dx", { type: "updateItem", uuid: root.uuid, changes: { "system.contents": contents } });
   }
   // Nested: switching on / off (restrictions), and uses counted down (a Damage Conversion that runs on them).
   if (!nested.length) return;
@@ -164,11 +164,11 @@ export async function updateAttributes(actor, updates) {
  * runs on it is fed either way).
  *
  * Uses left on the attribute stay one number (both pools). What's raised is kept on the character
- * (`flags.tristat.raisedUses`, by key): { granted: uses the raise adds, left: raised uses left, seen: uses left
+ * (`flags.tristat-dx.raisedUses`, by key): { granted: uses the raise adds, left: raised uses left, seen: uses left
  * when last checked }. A drop in uses left since then is spent from the raised pool first. Pure.
  */
 export function raisedUsesChanges(actor) {
-  const record = actor?.flags?.tristat?.raisedUses ?? {};
+  const record = actor?.flags?.["tristat-dx"]?.raisedUses ?? {};
   const updates = [], next = {};
   let changed = false;
   for (const h of attributeHandles(actor)) {
@@ -197,11 +197,11 @@ export function raisedUsesChanges(actor) {
 /**
  * A Force Field that shrinks (a raise ends or gets smaller) keeps what it has up to its new
  * maximum: levels already lost are taken from the levels that went, so its current levels become the smaller of
- * before and the new maximum. The maximum last seen is kept on the character (`flags.tristat.fieldMax`, by key). Pure.
+ * before and the new maximum. The maximum last seen is kept on the character (`flags.tristat-dx.fieldMax`, by key). Pure.
  * @returns {{updates:object[], record:Object<string,number>, changed:boolean}}
  */
 export function fieldCapChanges(actor) {
-  const seen = actor?.flags?.tristat?.fieldMax ?? {};
+  const seen = actor?.flags?.["tristat-dx"]?.fieldMax ?? {};
   const updates = [], record = {};
   let changed = false;
   for (const h of attributeHandles(actor)) {
@@ -222,7 +222,7 @@ export function fieldCapChanges(actor) {
 
 /** Raised uses left for an attribute (of its uses left), from the character's record. Pure. */
 export function raisedUsesLeft(actor, key) {
-  const r = actor?.flags?.tristat?.raisedUses?.[key];
+  const r = actor?.flags?.["tristat-dx"]?.raisedUses?.[key];
   return typeof r === "object" && r ? Math.max(0, Number(r.left) || 0) : 0;
 }
 
@@ -230,9 +230,9 @@ export function raisedUsesLeft(actor, key) {
 export function raisedUsesFlagUpdate(before = {}, next = {}) {
   const out = {};
   for (const [k, v] of Object.entries(next)) if (JSON.stringify(before[k]) !== JSON.stringify(v)) {
-    out[`flags.tristat.raisedUses.${k}`] = v;
+    out[`flags.tristat-dx.raisedUses.${k}`] = v;
   }
-  for (const k of Object.keys(before)) if (!(k in next)) out[`flags.tristat.raisedUses.-=${k}`] = null;
+  for (const k of Object.keys(before)) if (!(k in next)) out[`flags.tristat-dx.raisedUses.-=${k}`] = null;
   return out;
 }
 
@@ -241,11 +241,11 @@ async function reconcileOnce(actor) {
   const r = raisedUsesChanges(actor);
   const f = fieldCapChanges(actor);
   if (!r.changed && !f.changed) return;
-  const flags = r.changed ? raisedUsesFlagUpdate(actor.flags?.tristat?.raisedUses ?? {}, r.granted) : {};
+  const flags = r.changed ? raisedUsesFlagUpdate(actor.flags?.["tristat-dx"]?.raisedUses ?? {}, r.granted) : {};
   if (f.changed) {
-    const seen = actor.flags?.tristat?.fieldMax ?? {};
-    for (const [k, v] of Object.entries(f.record)) if (seen[k] !== v) flags[`flags.tristat.fieldMax.${k}`] = v;
-    for (const k of Object.keys(seen)) if (!(k in f.record)) flags[`flags.tristat.fieldMax.-=${k}`] = null;
+    const seen = actor.flags?.["tristat-dx"]?.fieldMax ?? {};
+    for (const [k, v] of Object.entries(f.record)) if (seen[k] !== v) flags[`flags.tristat-dx.fieldMax.${k}`] = v;
+    for (const k of Object.keys(seen)) if (!(k in f.record)) flags[`flags.tristat-dx.fieldMax.-=${k}`] = null;
   }
   if (Object.keys(flags).length) await actor.update(flags);
   const updates = [...r.updates, ...f.updates];

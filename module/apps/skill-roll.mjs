@@ -68,7 +68,7 @@ export class SkillRollWindow extends HandlebarsApplicationMixin(ApplicationV2) {
     actions: { roll: SkillRollWindow.#onRoll }
   };
 
-  static PARTS = { form: { template: "systems/tristat/templates/apps/skill-roll.hbs" } };
+  static PARTS = { form: { template: "systems/tristat-dx/templates/apps/skill-roll.hbs" } };
 
   /**
    * @param {Actor} actor
@@ -104,7 +104,7 @@ export class SkillRollWindow extends HandlebarsApplicationMixin(ApplicationV2) {
   get title() { const s = this.#skill(); return `${s?.isCombat ? "Combat value" : s?.isStat ? "Stat" : "Skill"} check: ${s?.label ?? ""}`; }
 
   #modifier() {
-    const die = this.actor.system.die ?? globalThis.game?.settings?.get?.("tristat", "dieSize") ?? 8;
+    const die = this.actor.system.die ?? globalThis.game?.settings?.get?.("tristat-dx", "dieSize") ?? 8;
     const diff = this.ref.kind === "acv" ? 0 : difficultyMod(this.state_.difficulty, die);
     const sit = Number(this.state_.situational) || 0;
     const parts = [];

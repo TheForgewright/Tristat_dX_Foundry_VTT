@@ -61,7 +61,7 @@ const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "
 async function updateActor(actor, changes) {
   if (actor.isOwner) { await actor.update(changes); return true; }
   if (!game.users?.activeGM) { ui.notifications.warn(`A GM needs to be online to heal ${actor.name}.`); return null; }
-  game.socket?.emit("system.tristat", { type: "updateActor", uuid: actor.uuid, changes });
+  game.socket?.emit("system.tristat-dx", { type: "updateActor", uuid: actor.uuid, changes });
   return true;
 }
 

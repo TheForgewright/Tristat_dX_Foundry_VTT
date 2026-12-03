@@ -76,6 +76,6 @@ export async function useItem(actor, item) {
     return ChatMessage.implementation.create({ speaker: ChatMessage.implementation.getSpeaker({ actor }),
       content: `<div class="tristat chat-card"><p class="card-note">${esc(what)}</p><p class="card-note">${esc(target.name)}: ${lines.map(esc).join("; ") || "nothing changes"}.</p></div>` });
   }
-  return ChatMessage.implementation.create({ speaker: ChatMessage.implementation.getSpeaker({ actor }), flags: { tristat: { buffOffer: offer } },
+  return ChatMessage.implementation.create({ speaker: ChatMessage.implementation.getSpeaker({ actor }), flags: { "tristat-dx": { buffOffer: offer } },
     content: `<div class="tristat chat-card"><p class="card-note">${esc(what)}</p><p class="card-actions">${offerButtonHtml(`Apply to ${target.name}`)}</p></div>` });
 }

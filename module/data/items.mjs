@@ -288,7 +288,7 @@ export class AttributeData extends TriStatItemData {
     this.levelSpent = cost.levelSpent;
     // Pushed points (optional rule, p. 72) count against the character's points while the rule is on.
     let pushingOn = false;
-    try { pushingOn = globalThis.game?.settings?.get?.("tristat", "pushingAttributes") === true; } catch { pushingOn = false; }
+    try { pushingOn = globalThis.game?.settings?.get?.("tristat-dx", "pushingAttributes") === true; } catch { pushingOn = false; }
     this.pushedSpent = pushingOn ? Math.max(0, Number(this.pushed) || 0) : 0;
     this.total = cost.total + this.pushedSpent;
     this.cosmeticCost = cost.cosmetic;   // 2 for a cosmetic level-0 Alternate Form, else 0
@@ -326,7 +326,7 @@ export class AttributeData extends TriStatItemData {
       if (t) this.uses.max = Math.max(0, Math.trunc(ownEffectTotal({ name: this.parent?.name, system: this }, t)));
     }
     // Linked kinds: the budget the linked character gets from this attribute.
-    this.budget = isLinked(this) ? linkedBudget(this, Number(globalThis.game?.settings?.get("tristat", "dieSize") ?? 8)) : null;
+    this.budget = isLinked(this) ? linkedBudget(this, Number(globalThis.game?.settings?.get("tristat-dx", "dieSize") ?? 8)) : null;
   }
 }
 

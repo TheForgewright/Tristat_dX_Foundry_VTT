@@ -4,7 +4,7 @@
  * - Voluntary: the target's player (or the GM) accepts, no roll. Involuntary: an opposed check, the user's Stat
  *   (plus a Power Usage line and a bonus formula) against the target's; the target resists only with a greater
  *   margin, and if both fail the smaller failure wins (book pp. 58, 72). A resisted link can be tried again.
- * - Each end is a buff that carries nothing (`flags.tristat.buff.link`), lasting its progression in rounds (1:1;
+ * - Each end is a buff that carries nothing (`flags.tristat-dx.buff.link`), lasting its progression in rounds (1:1;
  *   the Duration PMV when the progression isn't a number) and
  *   counting down like any buff. Either end ending (its time, Scene over, the trash, the token's Linked icon) ends the
  *   other.
@@ -19,7 +19,7 @@ import { BUFF_DURATIONS } from "./config.mjs";
 import { durationText } from "./buffs.mjs";
 import { durationFromPmv } from "./transfer.mjs";
 
-const SOCKET = "system.tristat";
+const SOCKET = "system.tristat-dx";
 const STATS = { body: "Body", mind: "Mind", soul: "Soul" };
 const n = v => Number(v) || 0;
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -257,7 +257,7 @@ export async function openLink(actor, key) {
   if (!target) return ui.notifications.warn("Target the character to link with first.");
   const s = linkSettings(handle.system);
   let spr = 5;
-  try { spr = Number(game.settings.get("tristat", "secondsPerRound")) || 5; } catch { /* default */ }
+  try { spr = Number(game.settings.get("tristat-dx", "secondsPerRound")) || 5; } catch { /* default */ }
   const rank = n(handle.system?.pmvs?.duration);
   const fromProgression = linkRounds(handle);
   const def = fromProgression ? { kind: "rounds", rounds: fromProgression } : durationFromPmv(rank, spr);
@@ -291,7 +291,7 @@ export async function openLink(actor, key) {
     return ChatMessage.implementation.create({ speaker: ChatMessage.implementation.getSpeaker({ actor }),
       content: `<div class="tristat chat-card"><h3>${esc(handle.name)}</h3><p class="card-note">${esc(actor.name)} offers ${esc(target.name)} a link: Energy and Health costs shared, half each. Lasts ${esc(durationText(picked.duration))}.</p>${costs.map(c => `<p class="card-note">${esc(c)}</p>`).join("")}
         <button type="button" class="link-accept" title="${esc(target.name)}'s player or the GM: accept the link"><i class="fa-solid fa-link"></i> ${esc(target.name)} accepts</button></div>`,
-      flags: { tristat: { linkOffer: spec } } });
+      flags: { "tristat-dx": { linkOffer: spec } } });
   }
   const { target: rollTarget, parts } = linkCheckTarget(actor, handle);
   const { postCheck } = await import("./rolls.mjs");
@@ -307,11 +307,11 @@ export async function openLink(actor, key) {
 
 /** The target's opposed check against the user's margin; the link is made unless they beat it. */
 export async function resistLink(message, userMargin) {
-  const spec = message?.flags?.tristat?.linkOffer;
+  const spec = message?.flags?.["tristat-dx"]?.linkOffer;
   const target = fromUuid(spec?.targetUuid);
   if (!spec || !target) return;
   if (!target.isOwner) return ui.notifications.warn(`Only ${target.name}'s player or the GM can resist.`);
-  const die = Number(game.settings.get("tristat", "dieSize")) || 8;
+  const die = Number(game.settings.get("tristat-dx", "dieSize")) || 8;
   const roll = await new Roll(`2d${die}`).evaluate();
   const goal = useCheckTarget(target, [spec.resistStat]) + n(target.system?.wound?.penalty);
   const mine = signedMargin(checkOutcome(roll.total, goal, die));
@@ -320,7 +320,7 @@ export async function resistLink(message, userMargin) {
   await ChatMessage.implementation.create({ speaker: ChatMessage.implementation.getSpeaker({ actor: target }), rolls: [roll], sound: CONFIG.sounds.dice,
     content: `<div class="tristat chat-card"><h3>Resist ${esc(spec.attribute)}</h3><p class="card-note">${esc(target.name)}: ${STATS[spec.resistStat] ?? "Soul"} ${goal}, rolled <strong>${roll.total}</strong> (${fmt(mine)}) against ${fmt(n(userMargin))}.</p>
       <p class="card-check">${resisted ? `${esc(target.name)} resists the link.` : `${esc(target.name)} is linked.`}</p></div>` });
-  const mark = { "flags.tristat.linkDone": true, "flags.tristat.locked": true };
+  const mark = { "flags.tristat-dx.linkDone": true, "flags.tristat-dx.locked": true };
   if (message.isOwner) await message.update(mark); else game.socket?.emit(SOCKET, { type: "updateMessage", id: message.id, changes: mark });
   if (!resisted) await makeLink(spec);
 }
@@ -328,17 +328,17 @@ export async function resistLink(message, userMargin) {
 /** Hooks: the card buttons, either end ending the other, knocked out breaking it, the token icon. */
 export function registerLinks() {
   Hooks.on("renderChatMessageHTML", (message, html) => {
-    const spec = message.flags?.tristat?.linkOffer;
+    const spec = message.flags?.["tristat-dx"]?.linkOffer;
     if (!spec) return;
     for (const button of html.querySelectorAll?.(".tristat.chat-card button.link-accept, .tristat.chat-card button.link-resist") ?? []) {
-      if (message.flags?.tristat?.linkDone) { button.disabled = true; continue; }
+      if (message.flags?.["tristat-dx"]?.linkDone) { button.disabled = true; continue; }
       button.addEventListener("click", async event => {
         event.preventDefault();
         const target = fromUuid(spec.targetUuid);
         if (!target?.isOwner) return ui.notifications.warn(`Only ${spec.targetName}'s player or the GM can answer this.`);
         button.disabled = true;
         if (button.classList.contains("link-resist")) return resistLink(message, Number(button.dataset.margin) || 0);
-        const mark = { "flags.tristat.linkDone": true };
+        const mark = { "flags.tristat-dx.linkDone": true };
         if (message.isOwner) await message.update(mark); else game.socket?.emit(SOCKET, { type: "updateMessage", id: message.id, changes: mark });
         await makeLink(spec);
       });
@@ -346,7 +346,7 @@ export function registerLinks() {
   });
   // Either end gone: the other goes too.
   Hooks.on("deleteItem", async (item, options, userId) => {
-    const link = item.flags?.tristat?.buff?.link;
+    const link = item.flags?.["tristat-dx"]?.buff?.link;
     if (userId !== game.user.id || !link?.id || !item.parent) return;
     const { syncStatuses } = await import("./conditions.mjs");
     await syncStatuses(item.parent);
@@ -357,7 +357,7 @@ export function registerLinks() {
     await deleteAs(theirs, { tristatLinkQuiet: true });
   });
   Hooks.on("createItem", async (item, options, userId) => {
-    if (userId !== game.user.id || !item.flags?.tristat?.buff?.link?.id || !item.parent) return;
+    if (userId !== game.user.id || !item.flags?.["tristat-dx"]?.buff?.link?.id || !item.parent) return;
     const { syncStatuses } = await import("./conditions.mjs");
     await syncStatuses(item.parent);
   });

@@ -6,14 +6,14 @@
  */
 import { postCheck } from "./rolls.mjs";
 
-const SOCKET = "system.tristat";
+const SOCKET = "system.tristat-dx";
 const n = v => Number(v) || 0;
 export const REPAIR_PER_SUCCESS = 10;
 
 /** Whether an item needs repair: it has HP and they're below the maximum (vehicle items keep no HP). */
 export function needsRepair(item) {
   const hp = item?.system?.hp;
-  if (!hp || n(hp.max) <= 0 || item.flags?.tristat?.vehicleSource || item.flags?.tristat?.vehicleActor) return false;
+  if (!hp || n(hp.max) <= 0 || item.flags?.["tristat-dx"]?.vehicleSource || item.flags?.["tristat-dx"]?.vehicleActor) return false;
   return n(hp.value) < n(hp.max);
 }
 

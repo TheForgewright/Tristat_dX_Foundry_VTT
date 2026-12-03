@@ -14,7 +14,17 @@ In Foundry's setup screen, open **Game Systems → Install System**, paste this 
 https://github.com/TheForgewright/Tristat_dX_Foundry_VTT/releases/latest/download/system.json
 ```
 
-To install a particular version, download `tristat-v<version>.zip` from the [Releases](../../releases) page and unzip it into your Foundry `Data/systems/` folder.
+To install a particular version, download `tristat-dx-v<version>.zip` from the [Releases](../../releases) page and unzip it into your Foundry `Data/systems/` folder.
+
+### Moving worlds from 0.1.44 or earlier
+
+Up to 0.1.44 the system's ID was `tristat`; from 0.1.45 it is `tristat-dx`, so it installs as a new system next to the old one. To move a world across:
+
+1. Install the new system from the manifest URL above, and back up the world.
+2. With Foundry stopped (or the world not running), open the world's `world.json` in `Data/worlds/<world>/` and change `"system": "tristat"` to `"system": "tristat-dx"`.
+3. Open the world as the GM. The system moves the world's data and settings to the new ID once and says how many it moved.
+
+Once every world is moved, the old `tristat` system can be uninstalled.
 
 ## Reporting bugs
 

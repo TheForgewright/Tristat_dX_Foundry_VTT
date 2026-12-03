@@ -2,7 +2,7 @@ import { SKILL_COST_PRESETS } from "./skill-cost-presets.mjs";
 import { DIE_SIZES, DEFAULT_DIE, SKILLS, COMBAT_SKILLS, POINTS_ALERT_MODES } from "./config.mjs";
 import { limitsFor } from "./limits.mjs";
 
-export const SYSTEM_ID = "tristat";
+export const SYSTEM_ID = "tristat-dx";
 
 /** Register world settings. Called from the init hook, before anything reads them. */
 export function registerSettings() {

@@ -14,7 +14,7 @@ const { ActorSheetV2 } = foundry.applications.sheets;
 
 /** Gear fitted to a vehicle rather than stowed in it (Table 9-4). */
 export function isCustomisation(item) {
-  return item?.type === "gear" && !!item.getFlag?.("tristat", "vehicleCustomisation");
+  return item?.type === "gear" && !!item.getFlag?.("tristat-dx", "vehicleCustomisation");
 }
 
 export class VehicleSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
@@ -39,11 +39,11 @@ export class VehicleSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   };
 
   static PARTS = {
-    header: { template: "systems/tristat/templates/vehicle/header.hbs" },
+    header: { template: "systems/tristat-dx/templates/vehicle/header.hbs" },
     tabs: { template: "templates/generic/tab-navigation.hbs" },
-    vehicle: { template: "systems/tristat/templates/vehicle/vehicle.hbs", scrollable: [""] },
-    inventory: { template: "systems/tristat/templates/vehicle/inventory.hbs", scrollable: [""] },
-    description: { template: "systems/tristat/templates/vehicle/description.hbs", scrollable: [""] }
+    vehicle: { template: "systems/tristat-dx/templates/vehicle/vehicle.hbs", scrollable: [""] },
+    inventory: { template: "systems/tristat-dx/templates/vehicle/inventory.hbs", scrollable: [""] },
+    description: { template: "systems/tristat-dx/templates/vehicle/description.hbs", scrollable: [""] }
   };
 
   static TABS = {
@@ -171,7 +171,7 @@ export class VehicleSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const { type, group, customisation } = target.dataset;
     const data = { name: { weapon: "New mounted weapon", gear: customisation ? "New customisation" : "New item" }[type] ?? "New item", type, system: {} };
     if (group) data.system.group = group;
-    if (customisation) data.flags = { tristat: { vehicleCustomisation: true } };
+    if (customisation) data.flags = { "tristat-dx": { vehicleCustomisation: true } };
     const [item] = await this.document.createEmbeddedDocuments("Item", [data]);
     item?.sheet.render(true);
   }

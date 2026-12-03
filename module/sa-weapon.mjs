@@ -1,7 +1,7 @@
 /**
  * Special Attack → weapon. The "Add to Weapons" button on a Special Attack attribute puts a
  * weapon on the character carrying the attack's damage, attack skill and abilities/disabilities.
- * The weapon remembers which attribute made it (flags.tristat.specialAttack), so pressing the
+ * The weapon remembers which attribute made it (flags["tristat-dx"].specialAttack), so pressing the
  * button again updates that weapon instead of adding another.
  */
 import { specialAttackWeapon, naturalWeaponEntries, attributeByKey } from "./rules.mjs";
@@ -24,7 +24,7 @@ export function attributeSource(doc) {
 export function linkedWeapon(doc) {
   const src = attributeSource(doc);
   if (!src) return null;
-  return src.actor.items.find(i => i.type === "weapon" && i.getFlag?.("tristat", "specialAttack") === src.key) ?? null;
+  return src.actor.items.find(i => i.type === "weapon" && i.getFlag?.("tristat-dx", "specialAttack") === src.key) ?? null;
 }
 
 /** Add the weapon, or update the one made before. The player's skill, armour and HP choices are kept on update. */
@@ -41,7 +41,7 @@ export async function syncSpecialAttackWeapon(doc) {
   const [weapon] = await src.actor.createEmbeddedDocuments("Item", [{
     name: doc.name, type: "weapon", img: doc.img,
     system: { damage, skill, options },
-    flags: { tristat: { specialAttack: src.key } }
+    flags: { "tristat-dx": { specialAttack: src.key } }
   }]);
   ui.notifications.info(`Added ${doc.name} to Weapons.`);
   return weapon;
@@ -58,7 +58,7 @@ export function linkedWeaponUpdates(actor) {
   const out = [];
   for (const w of actor?.items ?? []) {
     if (w.type !== "weapon") continue;
-    const key = w.getFlag?.("tristat", "specialAttack") ?? w.flags?.tristat?.specialAttack;
+    const key = w.getFlag?.("tristat-dx", "specialAttack") ?? w.flags?.["tristat-dx"]?.specialAttack;
     const attr = key ? attributeByKey(actor.items, key) : null;
     if (!attr) continue;
     const { damage, options } = specialAttackWeapon(attr.system);
@@ -83,7 +83,7 @@ export function registerWeaponSync() {
 
 /**
  * Natural Weapons → weapon entries (p. 27): one per strike type taken. Each remembers its attribute
- * and type (flags.tristat.naturalWeapon = "<attribute key>:<type>"), so pressing again updates it;
+ * and type (flags["tristat-dx"].naturalWeapon = "<attribute key>:<type>"), so pressing again updates it;
  * the player's own changes to skill, armour and HP stay.
  */
 export async function syncNaturalWeapons(doc) {
@@ -92,11 +92,11 @@ export async function syncNaturalWeapons(doc) {
   const made = [];
   for (const e of naturalWeaponEntries(doc.system)) {
     const tag = `${src.key}:${e.key}`;
-    const existing = src.actor.items.find(i => i.type === "weapon" && i.getFlag?.("tristat", "naturalWeapon") === tag);
+    const existing = src.actor.items.find(i => i.type === "weapon" && i.getFlag?.("tristat-dx", "naturalWeapon") === tag);
     const description = `<p>${e.note}.</p><p>Natural Weapon (p. 27).</p>`;
     if (existing) { await existing.update({ "system.damage": e.damage, "system.options": e.options, "system.description": description }); made.push(existing); continue; }
     const [w] = await src.actor.createEmbeddedDocuments("Item", [{ name: e.name, type: "weapon", img: doc.img,
-      system: { damage: e.damage, skill: e.skill, options: e.options, description }, flags: { tristat: { naturalWeapon: tag } } }]);
+      system: { damage: e.damage, skill: e.skill, options: e.options, description }, flags: { "tristat-dx": { naturalWeapon: tag } } }]);
     made.push(w);
   }
   ui.notifications.info(made.length ? `Natural Weapons on the Weapons tab: ${made.map(w => w.name).join(", ")}.` : "No strikes taken yet (Spines and Tentacles have no attack of their own).");

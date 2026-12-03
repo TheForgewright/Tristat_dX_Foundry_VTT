@@ -209,17 +209,17 @@ export class TriStatItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
   };
 
   static PARTS = {
-    header: { template: "systems/tristat/templates/item/header.hbs" },
+    header: { template: "systems/tristat-dx/templates/item/header.hbs" },
     tabs: { template: "templates/generic/tab-navigation.hbs" },
-    details: { template: "systems/tristat/templates/item/details.hbs", scrollable: [""] },
-    pmvs: { template: "systems/tristat/templates/item/pmvs.hbs", scrollable: [""] },
-    flaws: { template: "systems/tristat/templates/item/flaws.hbs", scrollable: [""] },
-    specialAttack: { template: "systems/tristat/templates/item/special-attack.hbs", scrollable: [""] },
-    options: { template: "systems/tristat/templates/item/options.hbs", scrollable: [""] },
-    effects: { template: "systems/tristat/templates/item/effects.hbs", scrollable: [""] },
-    contents: { template: "systems/tristat/templates/item/contents.hbs", scrollable: [""] },
-    linked: { template: "systems/tristat/templates/item/linked.hbs", scrollable: [""] },
-    description: { template: "systems/tristat/templates/item/description.hbs", scrollable: [""] }
+    details: { template: "systems/tristat-dx/templates/item/details.hbs", scrollable: [""] },
+    pmvs: { template: "systems/tristat-dx/templates/item/pmvs.hbs", scrollable: [""] },
+    flaws: { template: "systems/tristat-dx/templates/item/flaws.hbs", scrollable: [""] },
+    specialAttack: { template: "systems/tristat-dx/templates/item/special-attack.hbs", scrollable: [""] },
+    options: { template: "systems/tristat-dx/templates/item/options.hbs", scrollable: [""] },
+    effects: { template: "systems/tristat-dx/templates/item/effects.hbs", scrollable: [""] },
+    contents: { template: "systems/tristat-dx/templates/item/contents.hbs", scrollable: [""] },
+    linked: { template: "systems/tristat-dx/templates/item/linked.hbs", scrollable: [""] },
+    description: { template: "systems/tristat-dx/templates/item/description.hbs", scrollable: [""] }
   };
 
   static TABS = {
@@ -291,9 +291,9 @@ export class TriStatItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
       isWeapon: item.type === "weapon",
       isGear: item.type === "gear",
       // A vehicle item: no HP or blocking of its own; the vehicle actor keeps those.
-      isVehicleItem: item.type === "gear" && !!(vehicleSource(item) || item.flags?.tristat?.vehicleActor || hasVehicleEffect(item)),
+      isVehicleItem: item.type === "gear" && !!(vehicleSource(item) || item.flags?.["tristat-dx"]?.vehicleActor || hasVehicleEffect(item)),
       // A vehicle item on a character: which vehicle it stands for (hand-me-downs).
-      vehicleLink: item.type === "gear" && item.parent?.type === "character" && (vehicleSource(item) || hasVehicleEffect(item) || item.flags?.tristat?.vehicleActor !== undefined)
+      vehicleLink: item.type === "gear" && item.parent?.type === "character" && (vehicleSource(item) || hasVehicleEffect(item) || item.flags?.["tristat-dx"]?.vehicleActor !== undefined)
         ? { choices: vehicleChoices(item), selected: linkedVehicle(item)?.uuid ?? "" } : null,
       isArmor: item.type === "armor",
       isAttackOption: item.type === "attackOption",
@@ -546,7 +546,7 @@ export class TriStatItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
         context.mindCombatButton = this.document.type === "attribute" && !!this.document.actor && (source.effects ?? []).some(e => e.target === "mindCombat");
         // Energy cost counts only while the world uses Energy: dimmed otherwise.
         const owner = this.document.actor ?? this.document.parent;
-        const energyOn = owner?.system?.energy ? !!owner.system.energy.active : !!game.settings.get("tristat", "energyForAll");
+        const energyOn = owner?.system?.energy ? !!owner.system.energy.active : !!game.settings.get("tristat-dx", "energyForAll");
         // Burns Energy linked to this attribute, shown read-only.
         context.burnsRows = this.document.type === "attribute" && owner?.items
           ? [...energyCosts(this.document, owner.items).perUse, ...energyCosts(this.document, owner.items).sustained].filter(c => !c.label.endsWith("(Energy cost)"))
@@ -598,7 +598,7 @@ export class TriStatItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
         // A buff and a mecha: what it is, instead of a pool.
         context.isBuff = source.nesting === "buff";
         if (context.isBuff) {
-          const b = this.document.flags?.tristat?.buff ?? {};
+          const b = this.document.flags?.["tristat-dx"]?.buff ?? {};
           const { durationText } = await import("../buffs.mjs");
           context.buffInfo = { source: b.source ?? "", duration: durationText(b.duration ?? {}, b.duration?.kind === "rounds" ? (b.roundsLeft ?? b.duration.rounds) : null), weaker: source.buffActive === false };
         }
@@ -607,7 +607,7 @@ export class TriStatItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
           const p = system.pool ?? {};
           context.mechaHalf = { attributes: Math.ceil((p.attributes ?? 0) / 2), defects: Math.floor((p.defects ?? 0) / 2) };
           let v = null;
-          try { v = globalThis.fromUuidSync?.(this.document.flags?.tristat?.vehicleActor) ?? null; } catch { v = null; }
+          try { v = globalThis.fromUuidSync?.(this.document.flags?.["tristat-dx"]?.vehicleActor) ?? null; } catch { v = null; }
           context.mechaVehicle = v?.name ?? "";
           context.mechaOnCharacter = this.document.parent?.type === "character";
         }
@@ -685,7 +685,7 @@ export class TriStatItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
         context.budget = b;
         context.kindLabel = NESTING_KINDS[source.nesting] ?? "";
         context.isAgents = source.nesting === "agents";
-        context.die = Number(game.settings.get("tristat", "dieSize"));
+        context.die = Number(game.settings.get("tristat-dx", "dieSize"));
         context.linkedName = source.linkedActor ? (globalThis.fromUuidSync?.(source.linkedActor)?.name ?? "") : "";
         context.bannedRows = (source.banned ?? []).map((name, index) => ({ name, index }));
         break;
@@ -712,7 +712,7 @@ export class TriStatItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
           context.optionGroups = this.#prepareOptions(ff ? [...builder.groups, "ffAbility", "ffDisability"] : builder.groups);
           if (ff) {
             const state = forceFieldState(source.level, source.forceField, source.options);
-            context.forceField = { summary: forceFieldSummary(state), warnings: forceFieldWarnings(source, { knockback: !!game.settings.get("tristat", "knockbackRule") }) };
+            context.forceField = { summary: forceFieldSummary(state), warnings: forceFieldWarnings(source, { knockback: !!game.settings.get("tristat-dx", "knockbackRule") }) };
           }
           context.isTechniques = source.builder === "combatTechnique";
           context.isMovement = source.builder === "specialMovement";
@@ -913,8 +913,8 @@ export class TriStatItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
   /** The Senses panel: Heightened Senses picks, or Sixth Sense categories. Null for other attributes. */
   /** The damage-type field: typed tags, or a box per type on the GM's list (world setting). */
   #tagField(current) {
-    const mode = game.settings.get("tristat", "damageTypeMode");
-    return tagField(mode, game.settings.get("tristat", "damageTypeList"), current);
+    const mode = game.settings.get("tristat-dx", "damageTypeMode");
+    return tagField(mode, game.settings.get("tristat-dx", "damageTypeList"), current);
   }
 
   #sensePanel(source) {
@@ -1134,7 +1134,7 @@ export class TriStatItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
         isForceField: group === "ffAbility" || group === "ffDisability",
         rows: Object.entries(catalogue).filter(([key, cfg]) => !cfg.weaponOnly
           // Full Impact only with the Knockback rule (p. 20), unless already taken.
-          && (!cfg.knockbackOnly || chosen.get(`${group}.${key}`) || game.settings.get("tristat", "knockbackRule"))).map(([key, cfg]) => {
+          && (!cfg.knockbackOnly || chosen.get(`${group}.${key}`) || game.settings.get("tristat-dx", "knockbackRule"))).map(([key, cfg]) => {
           const level = chosen.get(`${group}.${key}`) ?? 0;
           const note = level > 0 ? (OPTION_NOTES[group]?.[key]?.(level, isSA ? Number(this.document.system.level) || 0 : 0) ?? "") : "";
           const choices = isSA || TOGGLE_GROUPS.includes(group) ? slotChoices(cfg) : null;
@@ -1234,9 +1234,9 @@ export class TriStatItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     }
     // Damage types: typed text, or the ticked boxes of the GM's list. Replaces a conversion's older free-text kind.
     if (data.damageTypesText !== undefined || data.damageTypePick !== undefined) {
-      const mode = game.settings.get("tristat", "damageTypeMode");
+      const mode = game.settings.get("tristat-dx", "damageTypeMode");
       const current = this.document.type === "attribute" && this.document._source.system.nesting === "damageConversion" ? conversionTags(this.document._source.system) : this.document._source.system.damageTypes;
-      const tags = tagsFromForm(mode, game.settings.get("tristat", "damageTypeList"), current, { text: data.damageTypesText, picks: data.damageTypePick });
+      const tags = tagsFromForm(mode, game.settings.get("tristat-dx", "damageTypeList"), current, { text: data.damageTypesText, picks: data.damageTypePick });
       foundry.utils.setProperty(data, "system.damageTypes", tags);
       if (this.document.type === "attribute") foundry.utils.setProperty(data, "system.conversionDamage", "");
       delete data.damageTypesText; delete data.damageTypePick;

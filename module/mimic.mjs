@@ -97,7 +97,7 @@ export async function openMimic(actor, key) {
   if (!all.length) return ui.notifications.warn(`${target.name} has nothing ${mimic.name} can copy that's higher than ${actor.name}'s own (up to level ${mimic.system.level}${n(mimic.system.level) >= 5 ? "" : "; Stats from level 5"}).`);
   const many = n(mimic.system?.costPerLevel) >= 10;
   let spr = 5;
-  try { spr = Number(game.settings.get("tristat", "secondsPerRound")) || 5; } catch { /* default */ }
+  try { spr = Number(game.settings.get("tristat-dx", "secondsPerRound")) || 5; } catch { /* default */ }
   const rank = n(mimic.system?.pmvs?.duration);
   const def = durationFromPmv(rank, spr);
   const kindLabel = { attribute: "Attribute", skill: "Skill", stat: "Stat" };

@@ -14,7 +14,7 @@
  * −1 per member. Each member who uses Energy pays 2 per member. An unfired attack lapses at the
  * start of the next round.
  *
- * The attack lives in the start card's flags (flags.tristat.combo); players' changes go through the
+ * The attack lives in the start card's flags (flags["tristat-dx"].combo); players' changes go through the
  * GM over the system socket.
  */
 import { combinationReasons, combinationAttack, weaponBonuses, specialAttackBoost } from "./rules.mjs";
@@ -32,7 +32,7 @@ export function combinationLevel(actor) {
 
 /** Special Attacks on the Weapons tab (made with Add to Weapons) that still work. */
 export function comboWeapons(actor) {
-  return (actor?.items ?? []).filter(i => i.type === "weapon" && i.getFlag?.("tristat", "specialAttack") && !i.system.blockDamage?.destroyed);
+  return (actor?.items ?? []).filter(i => i.type === "weapon" && i.getFlag?.("tristat-dx", "specialAttack") && !i.system.blockDamage?.destroyed);
 }
 
 /** The character's initiative in the current combat, or null outside one. */
@@ -79,7 +79,7 @@ function cardHTML(combo) {
 
 /** Save the attack on its card (through the GM when this user can't change the card). */
 async function saveCombo(message, combo) {
-  const changes = { content: cardHTML(combo), "flags.tristat.combo": combo };
+  const changes = { content: cardHTML(combo), "flags.tristat-dx.combo": combo };
   if (message.isOwner) return message.update(changes);
   game.socket?.emit(SOCKET, { type: "updateMessage", id: message.id, changes });
 }
@@ -102,7 +102,7 @@ export async function startCombination(actor, weapon) {
   if (reasons.length) return simpleCard(actor, `${esc(actor.name)} cannot start a Combination Attack`, reasons.map(esc));
   const combo = { initiatorUuid: actor.uuid, initiatorName: actor.name, initiatorInitiative: initiativeOf(actor),
     combatId: game.combat?.id ?? null, round: game.combat?.round ?? null, members: [snapshot(actor, weapon)], done: null };
-  return ChatMessage.implementation.create({ speaker: ChatMessage.implementation.getSpeaker({ actor }), content: cardHTML(combo), flags: { tristat: { combo } } });
+  return ChatMessage.implementation.create({ speaker: ChatMessage.implementation.getSpeaker({ actor }), content: cardHTML(combo), flags: { "tristat-dx": { combo } } });
 }
 
 /** Which Special Attack to bring, when there's more than one. */
@@ -117,7 +117,7 @@ async function pickWeapon(weapons) {
 }
 
 export async function joinCombination(message, actor) {
-  const combo = message.flags?.tristat?.combo;
+  const combo = message.flags?.["tristat-dx"]?.combo;
   if (!combo || combo.done) return null;
   const weapons = comboWeapons(actor);
   const joiner = { name: actor.name, level: combinationLevel(actor), initiative: initiativeOf(actor), weapons: weapons.length,
@@ -134,7 +134,7 @@ export async function joinCombination(message, actor) {
 }
 
 export async function leaveCombination(message, actor) {
-  const combo = message?.flags?.tristat?.combo;
+  const combo = message?.flags?.["tristat-dx"]?.combo;
   if (!combo || combo.done || !combo.members.some(m => m.actorUuid === actor.uuid)) return null;
   // The initiator leaving calls it off.
   const next = actor.uuid === combo.initiatorUuid ? { ...combo, done: "cancelled" } : { ...combo, members: combo.members.filter(m => m.actorUuid !== actor.uuid) };
@@ -143,7 +143,7 @@ export async function leaveCombination(message, actor) {
 }
 
 export async function fireCombination(message, random = Math.random()) {
-  const combo = message.flags?.tristat?.combo;
+  const combo = message.flags?.["tristat-dx"]?.combo;
   if (!combo || combo.done) return null;
   const members = combo.members.map(live).filter(m => m.actor);
   const a = combinationAttack(members, random);
@@ -183,7 +183,7 @@ export async function fireCombination(message, random = Math.random()) {
 /** Lapse unfired attacks from an earlier round of this combat (called by the GM at a new round). */
 export async function lapseCombinations(combat) {
   for (const message of game.messages ?? []) {
-    const combo = message.flags?.tristat?.combo;
+    const combo = message.flags?.["tristat-dx"]?.combo;
     if (!combo || combo.done || combo.combatId !== combat.id || combo.round === null || combo.round >= combat.round) continue;
     await saveCombo(message, { ...combo, done: "lapsed" });
   }
@@ -203,7 +203,7 @@ export function registerCombination() {
       joinCombination(message, actor);
     });
     on(".combo-fire", () => {
-      const combo = message.flags?.tristat?.combo;
+      const combo = message.flags?.["tristat-dx"]?.combo;
       const initiator = globalThis.fromUuidSync?.(combo?.initiatorUuid);
       if (!game.user?.isGM && !initiator?.isOwner) return ui.notifications.warn("Only the character who started it, or the GM, can fire it.");
       fireCombination(message);

@@ -12,11 +12,11 @@
  * character's sheet, or pointed at an existing vehicle on its item sheet) makes nothing; the GM
  * gives the new character's owners Owner on that vehicle. Nobody loses access automatically.
  */
-const SOCKET = "system.tristat";
+const SOCKET = "system.tristat-dx";
 
 /** The compendium vehicle a gear item stands for, or "". */
 export function vehicleSource(item) {
-  return item?.getFlag?.("tristat", "vehicleSource") ?? item?.flags?.tristat?.vehicleSource ?? "";
+  return item?.getFlag?.("tristat-dx", "vehicleSource") ?? item?.flags?.["tristat-dx"]?.vehicleSource ?? "";
 }
 
 /** A gear entry with the Vehicle gadget effect: it stands for a vehicle, compendium or not. Pure. */
@@ -41,15 +41,15 @@ export function isVehicleEntry(item) {
  */
 export function gadgetInstallPlan(attached = [], have = []) {
   const creates = [], updates = [], deletes = [];
-  const flagsFor = a => ({ tristat: { fromGadget: a._id, ...(a.type === "gear" ? { vehicleCustomisation: true } : {}) } });
+  const flagsFor = a => ({ "tristat-dx": { fromGadget: a._id, ...(a.type === "gear" ? { vehicleCustomisation: true } : {}) } });
   const systemFor = a => { const sys = structuredClone(a.system ?? {}); delete sys.gadget; return sys; };
   for (const a of attached) {
     if (!a?._id || !["weapon", "gear", "armor"].includes(a.type)) continue;
-    const found = have.find(i => i.flags?.tristat?.fromGadget === a._id);
+    const found = have.find(i => i.flags?.["tristat-dx"]?.fromGadget === a._id);
     if (!found) creates.push({ name: a.name, type: a.type, img: a.img, system: systemFor(a), flags: flagsFor(a) });
     else if (found.name !== a.name) updates.push({ _id: found.id ?? found._id, name: a.name });
   }
-  for (const i of have) if (i.flags?.tristat?.fromGadget && !attached.some(a => a?._id === i.flags.tristat.fromGadget)) deletes.push(i.id ?? i._id);
+  for (const i of have) if (i.flags?.["tristat-dx"]?.fromGadget && !attached.some(a => a?._id === i.flags["tristat-dx"].fromGadget)) deletes.push(i.id ?? i._id);
   return { creates, updates, deletes };
 }
 
@@ -61,7 +61,7 @@ export async function syncVehicleGadgets(item) {
     if (game.users?.activeGM) game.socket?.emit(SOCKET, { type: "syncGadgets", uuid: item.uuid });
     return;
   }
-  const plan = gadgetInstallPlan(item._source?.system?.gadget?.attached ?? item.system?.gadget?.attached ?? [], vehicle.items.filter(i => i.flags?.tristat?.fromGadget));
+  const plan = gadgetInstallPlan(item._source?.system?.gadget?.attached ?? item.system?.gadget?.attached ?? [], vehicle.items.filter(i => i.flags?.["tristat-dx"]?.fromGadget));
   if (plan.creates.length) await vehicle.createEmbeddedDocuments("Item", plan.creates);
   if (plan.updates.length) await vehicle.updateEmbeddedDocuments("Item", plan.updates);
   if (plan.deletes.length) await vehicle.deleteEmbeddedDocuments("Item", plan.deletes);
@@ -77,7 +77,7 @@ export function vehicleChoices(item) {
 
 /** The world vehicle made for this item, if it still exists. */
 export function linkedVehicle(item) {
-  const uuid = item?.getFlag?.("tristat", "vehicleActor") ?? item?.flags?.tristat?.vehicleActor;
+  const uuid = item?.getFlag?.("tristat-dx", "vehicleActor") ?? item?.flags?.["tristat-dx"]?.vehicleActor;
   return uuid ? globalThis.fromUuidSync?.(uuid) ?? null : null;
 }
 
@@ -112,12 +112,12 @@ export async function makeLinkedVehicle(item) {
     if (!source) { ui.notifications.warn(`${item.name}: its vehicle isn't in the Vehicles compendium any more.`); return null; }
     data = game.actors.fromCompendium(source);
   } else data = { name: item.name, type: "vehicle", img: item.img };   // a Vehicle gadget of the player's own: a blank vehicle
-  data.flags = { ...(data.flags ?? {}), tristat: { ...(data.flags?.tristat ?? {}), gadgetSource: item.uuid } };
+  data.flags = { ...(data.flags ?? {}), "tristat-dx": { ...(data.flags?.["tristat-dx"] ?? {}), gadgetSource: item.uuid } };
   data.ownership = vehicleOwnership(character);
   data.folder = await vehicleFolder();
   const actor = await Actor.implementation.create(data);
   if (!actor) return null;
-  await item.setFlag("tristat", "vehicleActor", actor.uuid);
+  await item.setFlag("tristat-dx", "vehicleActor", actor.uuid);
   await syncVehicleGadgets(item);   // its attached gadgets installed
   ui.notifications.info(`${actor.name} made for ${character.name}.`);
   return actor;
@@ -165,10 +165,10 @@ export function registerVehicleLinks() {
   // A Vehicle gadget's attached gadgets changed, or it was pointed at a vehicle: install them.
   Hooks.on("updateItem", (item, changes, options, userId) => {
     if (userId !== game.user?.id || !hasVehicleEffect(item) || !linkedVehicle(item)) return;
-    if (foundry.utils.hasProperty(changes, "system.gadget") || foundry.utils.hasProperty(changes, "flags.tristat.vehicleActor") || foundry.utils.hasProperty(changes, "system.effects")) syncVehicleGadgets(item);
+    if (foundry.utils.hasProperty(changes, "system.gadget") || foundry.utils.hasProperty(changes, "flags.tristat-dx.vehicleActor") || foundry.utils.hasProperty(changes, "system.effects")) syncVehicleGadgets(item);
   });
   Hooks.on("updateItem", (item, changes, options, userId) => {
-    if (!foundry.utils.hasProperty(changes, "flags.tristat.vehicleActor") || !linkedVehicle(item) || item.parent?.type !== "character") return;
+    if (!foundry.utils.hasProperty(changes, "flags.tristat-dx.vehicleActor") || !linkedVehicle(item) || item.parent?.type !== "character") return;
     if (game.users?.activeGM?.isSelf) shareVehicle(item);
     else if (userId === game.user?.id && !game.users?.activeGM) ui.notifications.warn(`A GM needs to be online to give ${item.parent.name} ${linkedVehicle(item).name}. Then use the car button on its line.`);
   });

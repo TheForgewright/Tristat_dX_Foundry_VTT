@@ -1,5 +1,5 @@
 /**
- * Grappling (book pp. 64-65). The held character carries the link in `flags.tristat.grappled`
+ * Grappling (book pp. 64-65). The held character carries the link in `flags.tristat-dx.grappled`
  * { byUuid, byName, attackerHands, pinned }; the grabber's "Grabbing" status is worked out from it.
  * Free hands are whatever the players enter: the system doesn't judge what a hand is.
  *
@@ -9,11 +9,11 @@
 import { TRISTAT_STATUSES } from "./config.mjs";
 import { escapeOutcome, checkOutcome } from "./rules.mjs";
 
-export const SOCKET = "system.tristat";
+export const SOCKET = "system.tristat-dx";
 
 /** The grapple holding this character, or null. */
 export function grappleOf(actor) {
-  return actor?.flags?.tristat?.grappled ?? null;
+  return actor?.flags?.["tristat-dx"]?.grappled ?? null;
 }
 
 /** Every character (world actors and tokens on the scene) held by this one. */
@@ -43,7 +43,7 @@ export function naturalHands(actor) {
  * losing arms starts again from the new count.
  */
 export function freeHands(actor) {
-  const flags = actor?.flags?.tristat ?? {};
+  const flags = actor?.flags?.["tristat-dx"] ?? {};
   const v = flags.freeHands, natural = naturalHands(actor);
   const was = flags.freeHandsFor ?? 2;
   return v !== null && v !== undefined && Number.isFinite(Number(v)) && Number(was) === natural ? Number(v) : natural;
@@ -53,7 +53,7 @@ export function freeHands(actor) {
 export function freeHandsUpdate(actor, entered) {
   const hands = Math.max(0, Number(entered) || 0);
   if (hands === freeHands(actor)) return null;
-  return { "flags.tristat.freeHands": hands, "flags.tristat.freeHandsFor": naturalHands(actor) };
+  return { "flags.tristat-dx.freeHands": hands, "flags.tristat-dx.freeHandsFor": naturalHands(actor) };
 }
 
 /** Is this character "much stronger" than its grabber (p. 65: Body 4+ higher)? A starting guess the player can change. */
@@ -68,8 +68,8 @@ export function muchStrongerGuess(actor) {
 export async function setGrappled(target, data) {
   if (!target) return;
   if (target.isOwner) {
-    if (data) await target.setFlag("tristat", "grappled", data);
-    else await target.unsetFlag("tristat", "grappled");
+    if (data) await target.setFlag("tristat-dx", "grappled", data);
+    else await target.unsetFlag("tristat-dx", "grappled");
     return;
   }
   game.socket.emit(SOCKET, { type: "setGrappled", uuid: target.uuid, data });
@@ -84,7 +84,7 @@ export async function rollEscape(actor) {
   const holder = g ? globalThis.fromUuidSync?.(g.byUuid) : null;
   if (!g) return ui.notifications.warn(`${actor.name} isn't being held.`);
   const skill = a => (Number(a?.system?.combat?.unarmedAttack?.rank) || 0) + (a?.system?.combat?.unarmedAttack?.bonus ? 1 : 0);
-  const die = Number(game.settings.get("tristat", "dieSize"));
+  const die = Number(game.settings.get("tristat-dx", "dieSize"));
   const mine = await new Roll(`2d${die}`).evaluate();
   const theirs = await new Roll(`2d${die}`).evaluate();
   const myTarget = (actor.system.totals?.body ?? 0) + skill(actor) + (g.pinned ? -6 : 0) + (Number(actor.system.wound?.penalty) || 0);
@@ -159,12 +159,12 @@ export function registerGrapple() {
     if (msg?.type !== "setGrappled") return;
     const target = globalThis.fromUuidSync?.(msg.uuid);
     if (!target) return;
-    if (msg.data) await target.setFlag("tristat", "grappled", msg.data);
-    else await target.unsetFlag("tristat", "grappled");
+    if (msg.data) await target.setFlag("tristat-dx", "grappled", msg.data);
+    else await target.unsetFlag("tristat-dx", "grappled");
   });
   // When a grapple changes, the GM updates both characters' icons (the grabber may not belong to whoever changed it).
   Hooks.on("updateActor", async (actor, changes) => {
-    if (!game.users.activeGM?.isSelf || !foundry.utils.hasProperty(changes, "flags.tristat")) return;
+    if (!game.users.activeGM?.isSelf || !foundry.utils.hasProperty(changes, "flags.tristat-dx")) return;
     const { syncStatuses } = await import("./conditions.mjs");
     await syncStatuses(actor);
     const pool = [...(game.actors ?? []), ...(globalThis.canvas?.tokens?.placeables ?? []).map(t => t.actor).filter(Boolean)];

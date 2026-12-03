@@ -15,7 +15,7 @@ import { BUFF_RANK, BUFF_DURATIONS } from "./config.mjs";
 import { featureEffect, buffItems, buffInfo, maxLevelOf } from "./rules.mjs";
 import { attributeHandles } from "./attribute-access.mjs";
 
-const SOCKET = "system.tristat";
+const SOCKET = "system.tristat-dx";
 const lc = s => String(s ?? "").trim().toLowerCase();
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const newId = () => globalThis.foundry?.utils?.randomID?.() ?? Math.random().toString(36).slice(2, 18);
@@ -90,7 +90,7 @@ export function buffItemData(offer, plan) {
     name: offer.name || "Buff", type: "attribute", img: offer.img || "icons/svg/aura.svg",
     system: { nesting: "buff", builder: "none", level: 1, costPerLevel: 0, featuresMigrated: true, buffActive: true,
       effects: [featureEffect("buff"), ...structuredClone(offer.effects ?? [])], contents: plan.entries },
-    flags: { tristat: { buff: { kind: offer.kind ?? "other", source: offer.source ?? "", sameKey: offer.sameKey ?? "",
+    flags: { "tristat-dx": { buff: { kind: offer.kind ?? "other", source: offer.source ?? "", sameKey: offer.sameKey ?? "",
       duration: { kind: d.kind ?? "scene", rounds: Math.max(1, Number(d.rounds) || 1) },
       roundsLeft: d.kind === "rounds" ? Math.max(1, Number(d.rounds) || 1) : null,
       replaces: plan.replaces, giverUuid: offer.giverUuid ?? "", createdAt: Date.now(), ...((offer.nullifies ?? []).length ? { nullifies: offer.nullifies } : {}),
@@ -203,13 +203,13 @@ export async function applyBuff(actor, offer) {
     const changes = {};
     if (offer.single && offer.transferKey) {
       const flagKey = String(offer.transferKey).replace(/\./g, "_");
-      for (const uuid of giver.flags?.tristat?.transfers?.[flagKey] ?? []) {
+      for (const uuid of giver.flags?.["tristat-dx"]?.transfers?.[flagKey] ?? []) {
         const old = fromUuid(uuid);
         if (old && old.uuid !== item.uuid) { await asGM(old, "delete"); lines.push(`ends ${old.name} on ${old.parent?.name ?? "its target"} (one transfer at a time)`); }
       }
-      changes[`flags.tristat.transfers.${flagKey}`] = [item.uuid];
+      changes[`flags.tristat-dx.transfers.${flagKey}`] = [item.uuid];
     }
-    if ((offer.lends ?? []).length) changes[`flags.tristat.lent.${item.id}`] = { keys: offer.lends, buffUuid: item.uuid, to: actor.name };
+    if ((offer.lends ?? []).length) changes[`flags.tristat-dx.lent.${item.id}`] = { keys: offer.lends, buffUuid: item.uuid, to: actor.name };
     if (Object.keys(changes).length) await asGM(giver, "update", changes);
   }
   return lines;
@@ -265,15 +265,15 @@ async function scheduleStages(actor, offer, anchorId) {
   }
   const id = newId();
   const pending = { offer: next, ...(stage.when === "onEnd" ? { afterBuff: anchorId } : { roundsLeft: Math.max(1, Number(stage.rounds) || 1) }) };
-  await actor.update({ [`flags.tristat.pendingStages.${id}`]: pending });
+  await actor.update({ [`flags.tristat-dx.pendingStages.${id}`]: pending });
   return [stage.when === "onEnd" ? "then something more when it wears off" : `then something more in ${pending.roundsLeft} round${pending.roundsLeft === 1 ? "" : "s"}`];
 }
 
 /** Run a waiting stage now (its card says what it did). */
 export async function runPending(actor, id) {
-  const p = actor?.flags?.tristat?.pendingStages?.[id];
+  const p = actor?.flags?.["tristat-dx"]?.pendingStages?.[id];
   if (!p) return;
-  await actor.update({ [`flags.tristat.pendingStages.-=${id}`]: null });
+  await actor.update({ [`flags.tristat-dx.pendingStages.-=${id}`]: null });
   const lines = await applyBuff(actor, p.offer);
   await ChatMessage.implementation.create({ speaker: ChatMessage.implementation.getSpeaker({ actor }),
     content: `<div class="tristat chat-card"><p class="card-note"><strong>${esc(actor.name)}</strong>: ${esc(p.offer.source)} takes effect again: ${lines.map(esc).join("; ") || "nothing changes"}.</p></div>` });
@@ -281,7 +281,7 @@ export async function runPending(actor, id) {
 
 /** Waiting stages that run when this buff ends. Pure. */
 export function stagesAfter(actor, buffId) {
-  return Object.entries(actor?.flags?.tristat?.pendingStages ?? {}).filter(([, p]) => p?.afterBuff === buffId).map(([id]) => id);
+  return Object.entries(actor?.flags?.["tristat-dx"]?.pendingStages ?? {}).filter(([, p]) => p?.afterBuff === buffId).map(([id]) => id);
 }
 
 /** End a character's buffs that last up to this (Scene over: "scene"; a rest: "rest"; Session reset: "session"). Their names. */
@@ -295,7 +295,7 @@ export async function endBuffs(actor, upTo) {
     for (const id of after) await runPending(actor, id);
   }
   // The scene (or longer) is over: stages waiting some rounds have waited long enough.
-  for (const [id, p] of Object.entries(actor.flags?.tristat?.pendingStages ?? {})) if (p?.roundsLeft) await runPending(actor, id);
+  for (const [id, p] of Object.entries(actor.flags?.["tristat-dx"]?.pendingStages ?? {})) if (p?.roundsLeft) await runPending(actor, id);
   return ending.map(b => b.name);
 }
 
@@ -306,14 +306,14 @@ export function buffTurnStart(actor) {
     const info = buffInfo(b);
     if (info.duration?.kind !== "rounds") continue;
     const left = (Number(info.roundsLeft ?? info.duration.rounds) || 1) - 1;
-    if (left > 0) updates.push({ _id: b.id, "flags.tristat.buff.roundsLeft": left });
+    if (left > 0) updates.push({ _id: b.id, "flags.tristat-dx.buff.roundsLeft": left });
     else { ends.push(b.id); notes.push(`${b.name} wears off`); }
   }
   // Stages waiting some rounds count down; at 0 they run.
   const waiting = {}, due = [];
-  for (const [id, p] of Object.entries(actor?.flags?.tristat?.pendingStages ?? {})) {
+  for (const [id, p] of Object.entries(actor?.flags?.["tristat-dx"]?.pendingStages ?? {})) {
     if (!p?.roundsLeft) continue;
-    if (p.roundsLeft > 1) waiting[`flags.tristat.pendingStages.${id}.roundsLeft`] = p.roundsLeft - 1;
+    if (p.roundsLeft > 1) waiting[`flags.tristat-dx.pendingStages.${id}.roundsLeft`] = p.roundsLeft - 1;
     else due.push(id);
   }
   // Buffs ending now set off the stages waiting for them.
@@ -334,7 +334,7 @@ export function offerButtonHtml(label = "Accept") {
 
 /** Accept an offer from its card: to the named target (or the clicker's token), once. */
 export async function acceptOffer(message) {
-  const t = message?.flags?.tristat ?? {};
+  const t = message?.flags?.["tristat-dx"] ?? {};
   const offer = t.buffOffer;
   if (!offer || t.buffAccepted) return;
   if (t.success === false) return ui.notifications.warn("That failed: there's nothing to accept.");
@@ -344,7 +344,7 @@ export async function acceptOffer(message) {
   if (target.isOwner) lines = await applyBuff(target, offer);
   else if (game.users?.activeGM) { game.socket?.emit(SOCKET, { type: "applyBuff", uuid: target.uuid, offer, from: game.user.id }); lines = null; }
   else return ui.notifications.warn(`A GM needs to be online to give it to ${target.name}.`);
-  const mark = { "flags.tristat.buffAccepted": true, "flags.tristat.locked": true };   // no re-rolls once accepted
+  const mark = { "flags.tristat-dx.buffAccepted": true, "flags.tristat-dx.locked": true };   // no re-rolls once accepted
   if (message.isOwner) await message.update(mark); else game.socket?.emit(SOCKET, { type: "updateMessage", id: message.id, changes: mark });
   if (lines) await postResult(target, offer, lines);
 }
@@ -359,13 +359,13 @@ export function registerBuffs() {
   Hooks.on("renderChatMessageHTML", (message, html) => {
     const button = html.querySelector?.(".tristat.chat-card button.buff-accept");
     if (!button) return;
-    if (message.flags?.tristat?.buffAccepted) { button.disabled = true; button.textContent = "Accepted"; return; }
+    if (message.flags?.["tristat-dx"]?.buffAccepted) { button.disabled = true; button.textContent = "Accepted"; return; }
     button.addEventListener("click", event => { event.preventDefault(); button.disabled = true; acceptOffer(message); });
   });
   Hooks.on("deleteItem", (item, options, userId) => {
     if (userId !== game.user.id || item.system?.nesting !== "buff" || !item.parent) return;
     rebalance(item.parent);
-    if (Object.keys(item.flags?.tristat?.buff?.blocksSenses ?? {}).length) import("./conditions.mjs").then(m => m.syncStatuses(item.parent));
+    if (Object.keys(item.flags?.["tristat-dx"]?.buff?.blocksSenses ?? {}).length) import("./conditions.mjs").then(m => m.syncStatuses(item.parent));
     // Removed by hand (not by a turn start or Scene over, which run them themselves): its waiting stages run now.
     if (!options?.tristatStagesRun) for (const id of stagesAfter(item.parent, item.id)) runPending(item.parent, id);
   });

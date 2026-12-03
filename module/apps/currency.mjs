@@ -6,7 +6,7 @@
  * default) the GM's description for that level, falling back to the level where none is written.
  */
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
-const SYSTEM_ID = "tristat";
+const SYSTEM_ID = "tristat-dx";
 const newId = () => globalThis.foundry?.utils?.randomID?.() ?? Math.random().toString(36).slice(2, 18);
 
 /** The setting, tidied: { enabled, units: [{ id, name, img }] }. Pure. */
@@ -47,7 +47,7 @@ export class CurrencyConfig extends HandlebarsApplicationMixin(ApplicationV2) {
     actions: { addUnit: CurrencyConfig.#onAddUnit, removeUnit: CurrencyConfig.#onRemoveUnit }
   };
 
-  static PARTS = { form: { template: "systems/tristat/templates/apps/currency.hbs" } };
+  static PARTS = { form: { template: "systems/tristat-dx/templates/apps/currency.hbs" } };
 
   /** Unsaved rows while the window is open. */
   #draft = null;
@@ -109,7 +109,7 @@ export class WealthDescriptionsConfig extends HandlebarsApplicationMixin(Applica
     form: { handler: WealthDescriptionsConfig.#onSubmit, closeOnSubmit: true }
   };
 
-  static PARTS = { form: { template: "systems/tristat/templates/apps/wealth-descriptions.hbs" } };
+  static PARTS = { form: { template: "systems/tristat-dx/templates/apps/wealth-descriptions.hbs" } };
 
   async _prepareContext() {
     const d = wealthDescriptionSetting();
