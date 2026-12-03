@@ -1,0 +1,30 @@
+<section class="tab {{tab.cssClass}}" data-group="primary" data-tab="inventory">
+  <p class="hint">{{cargoHint}} Sort what's stowed into groups you name, such as Trunk or Glovebox.</p>
+  {{#each inventory.sections as |g|}}
+  <div class="panel group" data-group-id="{{g.id}}">
+    <div class="group-header">
+      {{#if g.isGroup}}<input type="text" name="{{g.path}}.name" value="{{g.name}}" placeholder="Group name">{{else}}<span class="group-name">{{g.name}}</span>{{/if}}
+      <a class="control" data-action="createItem" data-type="gear" data-group="{{g.id}}" title="Add an item"><i class="fa-solid fa-plus"></i></a>
+      {{#if g.isGroup}}<a class="control" data-action="deleteGroup" title="Delete group (its items become ungrouped)"><i class="fa-solid fa-trash"></i></a>{{/if}}
+    </div>
+    {{#if g.items.length}}
+    <table class="tristat-table items">
+      <tbody>
+        {{#each g.items as |i|}}
+        <tr data-item-id="{{i.id}}">
+          <td class="img"><img src="{{i.img}}" alt=""></td>
+          <th><input type="text" data-item-field="name" value="{{i.name}}"></th>
+          <td><select data-item-field="system.group">{{selectOptions @root.inventory.groupChoices selected=i.group}}</select></td>
+          <td class="controls"><a class="control" data-action="editItem" title="Edit"><i class="fa-solid fa-pen-to-square"></i></a><a class="control" data-action="deleteItem" title="Delete"><i class="fa-solid fa-trash"></i></a></td>
+        </tr>
+        {{/each}}
+      </tbody>
+    </table>
+    {{/if}}
+  </div>
+  {{/each}}
+  {{#if armourItems.length}}
+  <div class="panel"><h3>Armour Stowed</h3><ul class="plain-list">{{#each armourItems as |a|}}<li data-item-id="{{a.id}}"><a data-action="editItem">{{a.name}}</a> <a class="control" data-action="deleteItem" title="Delete"><i class="fa-solid fa-trash"></i></a></li>{{/each}}</ul></div>
+  {{/if}}
+  <button type="button" class="add" data-action="addGroup"><i class="fa-solid fa-folder-plus"></i> Add group</button>
+</section>

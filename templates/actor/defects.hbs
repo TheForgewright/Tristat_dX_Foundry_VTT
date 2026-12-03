@@ -1,0 +1,31 @@
+<section class="tab {{tab.cssClass}}" data-group="primary" data-tab="defects">
+  <p class="hint">Add defects by dragging them from the defect compendium (use "Unique Defect" for anything custom).</p>
+  <div class="panel">
+    <table class="tristat-table items">
+      <thead><tr><th colspan="2">Defect</th><th>Rulebook defect</th><th>Points</th><th>Page</th><th>Notes</th><th></th></tr></thead>
+      <tbody>
+        {{#each defects as |i|}}
+        <tr data-item-id="{{i.id}}">
+          <td class="img"><img src="{{i.img}}" alt=""></td>
+          <th><input type="text" data-item-field="name" value="{{i.name}}"></th>
+          <td><input type="text" data-item-field="system.baseName" value="{{i.baseName}}"></td>
+          <td><input type="number" data-item-field="system.points" value="{{i.points}}" min="0"></td>
+          <td><input type="text" data-item-field="system.page" value="{{i.page}}" class="short"></td>
+          <td><input type="text" data-item-field="system.notes" value="{{i.notes}}"{{#if i.confined}} title="{{i.confined}}" placeholder="{{i.confined}}"{{/if}}></td>
+          <td class="controls">
+            {{#if i.vulnerability}}<a class="control exposed-toggle{{#if i.vulnerability.on}} on{{/if}}" data-action="toggleExposed" title="Vulnerability (p. 57): {{#if i.vulnerability.on}}exposed: {{i.vulnerability.text}}; click when it's gone{{else}}not exposed; click when it's near ({{i.vulnerability.text}}){{/if}}"><i class="fa-solid fa-skull-crossbones"></i></a>{{/if}}
+            {{#if i.bane}}<a class="control exposed-toggle{{#if i.bane.on}} on{{/if}}" data-action="toggleExposed" title="Bane (p. 51): {{#if i.bane.on}}exposed: {{i.bane.text}} at the start of each turn; click when it's gone{{else}}not exposed; click when it's near ({{i.bane.text}}){{/if}}"><i class="fa-solid fa-biohazard"></i></a>{{/if}}
+            {{#if i.backlash}}<a class="control roll" data-action="setOffBacklash" title="Set it off now (GM): a card with its effects and an Apply button"><i class="fa-solid fa-bolt-lightning"></i></a>{{/if}}
+            {{#if i.triggered}}<a class="control roll" data-action="triggerDefect" title="Trigger it: the check, and on a failure its condition (GM)"><i class="fa-solid fa-bolt-lightning"></i></a>{{/if}}
+            <a class="control" data-action="editItem" title="Edit"><i class="fa-solid fa-pen-to-square"></i></a>
+            <a class="control" data-action="deleteItem" title="Delete"><i class="fa-solid fa-trash"></i></a>
+          </td>
+        </tr>
+        {{else}}
+        <tr><td colspan="7" class="empty">No defects.</td></tr>
+        {{/each}}
+      </tbody>
+      <tfoot><tr><th colspan="3">Total defect points</th><td class="derived">{{system.pointTotals.defectPoints}}</td><td colspan="3"></td></tr></tfoot>
+    </table>
+  </div>
+</section>

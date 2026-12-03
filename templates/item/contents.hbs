@@ -1,0 +1,190 @@
+<section class="tab {{tab.cssClass}}" data-group="primary" data-tab="contents">
+  {{#if isScaled}}
+  <div class="panel">
+    <h3>{{kindLabel}}</h3>
+    <table class="tristat-table">
+      <tbody>
+        <tr><th>In use (0 = not in use, up to level {{source.level}})</th><td><input type="number" name="system.inUse" value="{{source.inUse}}" min="0" max="{{source.level}}"></td></tr>
+      </tbody>
+    </table>
+    <p class="hint">Set the level in use from the character's Attributes tab during play.</p>
+  </div>
+  {{else if isBuff}}
+  <div class="panel">
+    <h3>{{kindLabel}}</h3>
+    <p>{{#if buffInfo.source}}From {{buffInfo.source}}; {{/if}}{{buffInfo.duration}}.{{#if buffInfo.weaker}} A stronger copy of the same buff counts instead.{{/if}}</p>
+    <p class="hint">Its attributes count on the character while it lasts, costing nothing. Delete it to end it early.</p>
+  </div>
+  {{else if isMecha}}
+  <div class="panel">
+    <h3>{{kindLabel}}</h3>
+    <table class="tristat-table">
+      <tbody>
+        <tr><th>Its attributes</th><td class="derived">{{pool.attributes}} points: {{mechaHalf.attributes}} to you (half)</td></tr>
+        <tr><th>Its defects</th><td class="derived">{{pool.defects}} Bonus Points: {{mechaHalf.defects}} back to you (half)</td></tr>
+        <tr class="total"><th>Added to this attribute's cost</th><td class="derived">{{pool.cost}}</td></tr>
+      </tbody>
+    </table>
+    <p>{{#if mechaVehicle}}Its vehicle: <a data-action="openMecha">{{mechaVehicle}}</a>, which shows what these come to.{{else}}<button type="button" data-action="openMecha"{{#unless mechaOnCharacter}} disabled title="On a character only"{{/unless}}><i class="fa-solid fa-robot"></i> Make the mecha</button> (a GM must be online){{/if}}</p>
+    <p class="hint">Book p. 28: they're the mecha's, not yours, at half cost. Its vehicle starts from Table 3-7 for this level.</p>
+  </div>
+  {{else if isUnknown}}
+  <div class="panel">
+    <h3>{{kindLabel}}{{#if unknownWhole}} (revealed){{/if}}</h3>
+    <table class="tristat-table">
+      <tbody>
+        <tr><th title="No level is bought: the player spends the Character Points they choose">Character Points put in</th><td><input type="number" name="system.investedPoints" value="{{source.investedPoints}}" min="0"></td></tr>
+        <tr><th>For the GM to spend (+50%, rounded up)</th><td class="derived">{{pool.granted}}</td></tr>
+        {{#if unknownHidden}}
+        <tr><th>Revealed so far</th><td class="derived">{{pool.revealedSpent}} of {{pool.granted}}</td></tr>
+        {{else}}
+        <tr><th>Spent</th><td class="derived">{{pool.spent}}</td></tr>
+        <tr><th>Revealed</th><td class="derived">{{pool.revealedSpent}} points ({{pool.revealed}} of {{pool.count}} attributes)</td></tr>
+        <tr class="total{{#if poolOver}} over{{/if}}"><th>Remaining</th><td class="derived">{{pool.remaining}}</td></tr>
+        {{/if}}
+        {{#if isGM}}<tr><th title="Every attribute inside counts and the player sees them all">Whole group revealed</th><td><input type="checkbox" name="system.unknownRevealed" {{checked source.unknownRevealed}}></td></tr>{{/if}}
+      </tbody>
+    </table>
+    <p class="hint">{{#if unknownHidden}}The GM picks the attributes. They show below as they're revealed; until then they don't count.{{else}}The player sees only revealed attributes and the points they cost. Unrevealed ones count for nothing. Revealing the last one asks whether to reveal the whole group.{{/if}}</p>
+  </div>
+  {{else if isDynamic}}
+  <div class="panel">
+    <h3>{{kindLabel}}: levels</h3>
+    <table class="tristat-table">
+      <tbody>
+        <tr><th>Levels at once (2 × level {{source.level}})</th><td class="derived">{{pool.granted}}</td></tr>
+        <tr><th>Levels in use</th><td class="derived">{{pool.spent}}</td></tr>
+        <tr class="total{{#if poolOver}} over{{/if}}"><th>Remaining</th><td class="derived">{{pool.remaining}}</td></tr>
+      </tbody>
+    </table>
+    <p class="hint">No single effect above level {{source.level}}, and none with a PMV rank above this attribute's own (book p. 17); rows breaking either are marked. Needs a Stat check the GM picks.</p>
+  </div>
+  {{else}}
+  <div class="panel">
+    <h3>{{kindLabel}}: point pool</h3>
+    <table class="tristat-table">
+      <tbody>
+        {{#if isConversion}}
+        <tr><th>Fuelled by</th><td><select name="system.conversionSource" title="What gives it points. Damage (taken or dealt) counts past Force Fields and Armour, 1 unit per 20 from each attack; a specific damage asks on each hit card.">
+          {{#each conversion.choices as |label key|}}<option value="{{key}}" {{#if (eq key ../conversion.source)}}selected{{/if}}>{{label}}</option>{{/each}}</select></td></tr>
+        {{#if conversion.specific}}<tr><th title="The damage types that fuel it: a hit tagged with one feeds it automatically; an untagged hit gets a Feeds button">Which damage</th><td>{{#if conversion.tags.free}}<input type="text" name="damageTypesText" value="{{conversion.tags.text}}" placeholder="fire, cold, magic…">{{else}}{{#each conversion.tags.options as |o|}}<label class="toggle-inline"><span><input type="checkbox" name="damageTypePick.{{o.index}}" {{checked o.checked}}> {{o.label}}{{#if o.unlisted}} (not on the list){{/if}}</span></label>{{/each}}{{/if}}</td></tr>{{/if}}
+        {{#if conversion.drain}}<tr><th>Which Drain</th><td>{{#if conversion.drains.length}}<select name="system.conversionDrain"><option value=""></option>{{#each conversion.drains as |d|}}<option value="{{d.value}}" {{#if (eq d.value ../source.conversionDrain)}}selected{{/if}}>{{d.label}}</option>{{/each}}</select>{{else}}<span class="hint">None of the character's Special Attacks has a Drain ability.</span>{{/if}}</td></tr>{{/if}}
+        {{#if conversion.usesPick}}<tr><th>Whose uses</th><td>{{#if conversion.uses.length}}<select name="system.conversionUses"><option value=""></option>{{#each conversion.uses as |u|}}<option value="{{u.value}}" {{#if (eq u.value ../source.conversionUses)}}selected{{/if}}>{{u.label}}</option>{{/each}}</select>{{else}}<span class="hint">No attribute on the character has uses per day / session (set them on its Details tab).</span>{{/if}}</td></tr>{{/if}}
+        {{#unless conversion.other}}<tr><th title="Its progression at its level (Linear, 1 a level by default): change the progression to change it">Points {{conversion.unit}}</th><td class="derived">{{conversion.rate}}</td></tr>{{/unless}}
+        <tr><th title="{{#if conversion.other}}Enter the points yourself{{else}}Added automatically from {{conversion.fuel}}; you can change it{{/if}}">Points converted</th><td><input type="number" name="system.convertedPoints" value="{{source.convertedPoints}}" min="0"></td></tr>
+        {{else}}
+        <tr><th>{{#if isFlux}}Flux Points{{else}}Granted{{/if}} (level {{source.level}} × {{source.pointsPerLevel}})</th><td class="derived">{{pool.granted}}</td></tr>
+        {{/if}}
+        {{#if holdsContents}}<tr><th>Spent on contents</th><td class="derived">{{#if hasBoosts}}{{pool.contentsSpent}}{{else}}{{pool.spent}}{{/if}}</td></tr>{{/if}}
+        {{#if hasBoosts}}<tr><th>Spent on raising attributes</th><td class="derived">{{boostSpent}}</td></tr>{{/if}}
+        <tr class="total{{#if poolOver}} over{{/if}}"><th>Remaining</th><td class="derived">{{pool.remaining}}</td></tr>
+      </tbody>
+    </table>
+    {{#if isFlux}}<p class="hint">{{#if fluxInterval}}Flux Points can be moved to a different set of attributes every <strong>{{fluxInterval}}</strong> (reversed Duration PMV).{{else}}Set the reversed Duration PMV: it says how often Flux Points can be moved (rank 1 = 6 months … rank 10 = 1 round).{{/if}} Needs a Stat check the GM picks (book p. 29).</p>{{/if}}
+    {{#if isConversion}}<p class="hint">The points only raise attributes the character already has at level 1 or more, and go shortly after the battle or before the next dramatic scene (book p. 16). <button type="button" data-action="clearConversion" class="add"><i class="fa-solid fa-broom"></i> Scene over: clear</button></p>{{/if}}
+  </div>
+
+  {{/if}}
+
+  {{#if hasBoosts}}
+  <div class="panel boosts">
+    <h3>Raised Attributes</h3>
+    {{#if boostOnActor}}
+    {{#if boostRows.length}}
+    <table class="tristat-table">
+      <thead><tr><th>Attribute</th><th>Level</th><th>+ Levels</th>{{#each pmvLabels as |l|}}<th>+ {{l}}</th>{{/each}}<th>Cost</th></tr></thead>
+      <tbody>
+        {{#each boostRows as |b|}}
+        <tr class="{{#if b.levels}}taken{{/if}}">
+          <th>{{b.label}}<input type="hidden" name="boostInputs.{{b.index}}.target" value="{{b.key}}">{{#if b.attackInfo}}<br><span class="hint">{{b.attackInfo}}</span>{{/if}}</th>
+          <td class="derived">{{b.level}}</td>
+          <td><input type="number" name="boostInputs.{{b.index}}.levels" value="{{b.levels}}" min="0"{{#if b.capped}} max="{{b.maxRaise}}" title="Up to {{b.maxRaise}} (its maximum level)"{{/if}}></td>
+          {{#each b.pmvKeys as |k|}}<td>{{#if b.noPmvs}}<span class="hint" title="A Special Attack has no PMVs (book)">—</span>{{else}}<input type="number" name="boostInputs.{{b.index}}.{{k.key}}" value="{{k.value}}" min="0">{{/if}}</td>{{/each}}
+          <td class="derived">{{b.cost}}</td>
+        </tr>
+        {{/each}}
+      </tbody>
+    </table>
+    {{else}}
+    <p class="empty">No attributes at level 1 or more on this character.</p>
+    {{/if}}
+    {{#if autoSpend}}
+    <h4 title="When points come in, what's free in the pool (the new points plus anything not spent by hand) is shared out in this order: each row gets its percentage, rounded down, and buys whole levels or PMV ranks with it. What isn't spent stays free.">Auto-spend</h4>
+    {{#if autoSpend.rows.length}}
+    <table class="tristat-table auto-spend">
+      <thead><tr><th>Attribute</th><th>Raise</th><th>%</th><th></th></tr></thead>
+      <tbody>
+        {{#each autoSpend.rows as |r|}}
+        <tr data-index="{{r.index}}"{{#if r.gone}} class="over" title="No longer on the character at level 1 or more: skipped"{{/if}}>
+          <td><select name="system.autoSpend.{{r.index}}.target"><option value=""></option>{{#each ../autoSpend.targets as |t|}}<option value="{{t.value}}" {{#if (eq t.value r.target)}}selected{{/if}}>{{t.label}}</option>{{/each}}</select></td>
+          <td><select name="system.autoSpend.{{r.index}}.what">{{#each r.whats as |l k|}}<option value="{{k}}" {{#if (eq k r.what)}}selected{{/if}}>{{l}}</option>{{/each}}</select></td>
+          <td><input type="number" name="system.autoSpend.{{r.index}}.percent" value="{{r.percent}}" min="0" max="100"></td>
+          <td class="controls">{{#unless r.first}}<a class="control" data-action="raiseAutoSpend" title="Higher priority"><i class="fa-solid fa-arrow-up"></i></a>{{/unless}}<a class="control" data-action="deleteAutoSpend" title="Remove"><i class="fa-solid fa-trash"></i></a></td>
+        </tr>
+        {{/each}}
+      </tbody>
+    </table>
+    <p class="hint{{#if autoSpend.over}} warning{{/if}}">{{autoSpend.total}}% shared out{{#if autoSpend.over}}: over 100%, so the last rows may get less{{else}}; the rest stays free to spend by hand{{/if}}. Scene over keeps this list.</p>
+    {{/if}}
+    <button type="button" class="add" data-action="addAutoSpend"><i class="fa-solid fa-plus"></i> Add auto-spend row</button>
+    {{/if}}
+    {{#if boostGone.length}}<p class="warning">No longer on the character: {{#each boostGone as |g|}}{{g}}{{#unless @last}}, {{/unless}}{{/each}}. Saving this tab drops them.</p>{{/if}}
+    <p class="hint">Only attributes at level 1 or more are listed{{#if isFlux}}; a new attribute goes in the contents below at its full cost{{else}} (book p. 16){{/if}}.</p>
+    {{else}}
+    <p class="hint">Put this on a character to raise its attributes.</p>
+    {{/if}}
+  </div>
+  {{/if}}
+
+  {{#if holdsContents}}
+  <div class="panel contents-drop">
+    <h3>Contents</h3>
+    {{#if nestedRows.length}}
+    <table class="tristat-table items">
+      <thead><tr><th colspan="2">Attribute</th><th>Level</th><th>Points</th>{{#if isUnknown}}{{#if isGM}}{{#unless unknownWhole}}<th>Revealed</th>{{/unless}}{{/if}}{{/if}}<th></th></tr></thead>
+      <tbody>
+        {{#each nestedRows as |n|}}
+        <tr data-nested-id="{{n.id}}"{{#if n.flag}} class="over" title="{{n.flag}}"{{/if}}>
+          <td class="img"><img src="{{n.img}}" alt=""></td>
+          <th><a data-action="editNested">{{n.name}}</a></th>
+          <td class="derived">{{n.level}}</td>
+          <td class="derived">{{#if n.granted}}free{{else}}{{n.total}}{{/if}}</td>
+          {{#if n.revealable}}<td><input type="checkbox" data-action="revealNested" {{checked n.revealed}} title="Reveal it to the player"></td>{{/if}}
+          <td class="controls">
+            <a class="control" data-action="editNested" title="Edit"><i class="fa-solid fa-pen-to-square"></i></a>
+            {{#if ../canDropContents}}<a class="control" data-action="removeNested" title="Remove"><i class="fa-solid fa-trash"></i></a>{{/if}}
+          </td>
+        </tr>
+        {{/each}}
+      </tbody>
+    </table>
+    {{/if}}
+    {{#unless canDropContents}}
+    <p class="hint">{{#unless nestedRows.length}}Nothing revealed yet.{{/unless}}</p>
+    {{else if full}}
+    <p class="hint">This is layer {{layer}} of {{maxLayers}}: nothing more can go inside it.</p>
+    {{else}}
+    <p class="hint">{{#if isMecha}}Drag attributes and defects here: they're the mecha's, at half cost.{{else}}Drag attributes here from the compendium or the sidebar, including other containers (layer {{layer}} of {{maxLayers}}). Their effects apply to the character carrying this.{{/if}}</p>
+    {{/unless}}
+  </div>
+
+  {{#unless isUnknown}}{{#if isGM}}
+  <div class="panel banned-drop">
+    <h3>Banned Attributes</h3>
+    {{#if bannedRows.length}}
+    <table class="tristat-table items">
+      <tbody>
+        {{#each bannedRows as |b|}}
+        <tr data-index="{{b.index}}">
+          <th>{{b.name}}</th>
+          <td class="controls"><a class="control" data-action="removeBanned" title="Remove from the banned list"><i class="fa-solid fa-trash"></i></a></td>
+        </tr>
+        {{/each}}
+      </tbody>
+    </table>
+    {{/if}}
+    <p class="hint">Drag an attribute here to ban every attribute of that kind (matched on its rulebook name). The compendium fills in the book's list; the GM can change or clear it.</p>
+  </div>
+  {{/if}}{{/unless}}
+  {{/if}}
+</section>

@@ -1,0 +1,20 @@
+<div class="standard-form">
+  {{#if skill}}
+  {{#if pickStat}}
+  <fieldset class="pick-stat" title="This skill has no Stat picked on the sheet. The one picked here is saved on the skill">
+    <legend>Roll with</legend>
+    {{#each pickStat as |c|}}<label class="toggle-inline"><input type="radio" name="stat" value="{{c.stat}}" {{checked c.checked}}> {{c.label}}</label>{{/each}}
+  </fieldset>
+  {{/if}}
+  {{#if ready}}
+  <p class="attack-target">Rolls against <strong>{{base}}</strong>{{#if mod}} → <strong>{{final}}</strong> <span class="hint">({{#each parts as |p|}}{{p}}{{#unless @last}}, {{/unless}}{{/each}})</span>{{/if}}</p>
+  {{else}}<p class="hint">Pick a Stat to see what it rolls against.</p>{{/if}}
+  <div class="form-grid">
+    {{#unless noDifficulty}}<label title="Table 7-1 (p. 60), for this game's dice">Difficulty <select name="difficulty">{{selectOptions difficulties selected=state.difficulty}}</select></label>{{/unless}}
+    <label>{{#if noDifficulty}}Modifier{{else}}Other modifier{{/if}} <input type="number" name="situational" value="{{state.situational}}"></label>
+  </div>
+  <footer class="form-footer">
+    <button type="button" data-action="roll"{{#unless ready}} disabled{{/unless}}><i class="fa-solid fa-dice"></i> Roll</button>
+  </footer>
+  {{else}}<p class="warning">That skill is no longer on the character.</p>{{/if}}
+</div>

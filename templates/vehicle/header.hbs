@@ -1,0 +1,13 @@
+<header class="tristat-header vehicle-header">
+  <img class="portrait small" src="{{actor.img}}" alt="{{actor.name}}" data-action="editImage" data-edit="img" title="Change image">
+  <div class="header-main">
+    <input class="actor-name" type="text" name="name" value="{{actor.name}}" placeholder="Vehicle name">
+    <div class="header-stats">
+      <label title="When it reaches 0 the vehicle stops working; it isn't necessarily destroyed (p. 78)">Health <input type="number" name="system.health.value" value="{{source.health.value}}"> / {{#if system.mecha}}<span class="derived" title="Table 3-7 for its level, plus its attributes and defects">{{system.health.max}}</span>{{else}}<input type="number" name="system.health.max" value="{{source.health.max}}" min="0">{{/if}}</label>
+      <label title="Damage its Armour stops{{#if source.armourVehicleOnly}}; protects the vehicle only, not the people in it{{/if}}">Armour {{#if system.mecha}}<span class="derived" title="Table 3-7 for its level, plus its attributes and customisations">{{system.armour}}</span>{{else}}<input type="number" name="system.armour" value="{{source.armour}}" min="0">{{#if source.armourVehicleOnly}}*{{/if}}{{#if system.customisationBonus.armour}} <span class="hint" title="With customisations">→ {{system.armour}}</span>{{/if}}{{/if}}</label>
+      {{#if system.energy.active}}<label title="Its own Energy, from {{system.energy.from}} and anything else on it with an Energy effect. Its powers spend it first; the driver pays the rest">Energy <input type="number" name="system.energy.value" value="{{source.energy.value}}"> / <span class="derived">{{system.energy.max}}</span></label>{{/if}}
+      {{#if system.forceFieldStops}}<span title="Force Fields up: {{#each system.forceFields as |f|}}{{f.name}} {{f.current}}/{{f.max}}{{#if f.up}} up{{else}} down{{/if}}; {{/each}}">Force Fields {{system.forceFieldStops}}</span>{{/if}}
+      <span class="driver">{{#if driver}}<a class="control roll" data-action="controlCheck" title="Control check: the driver's {{#if source.skill}}{{source.skill}}{{else}}Driving{{/if}}{{#if source.manoeuvre}}, Manoeuvre Bonus {{source.manoeuvre}} (negative counts against it; positive only helps Initiative){{/if}}"><i class="fa-solid fa-dice"></i></a> <a data-action="openDriver" title="Open {{driver.name}}'s sheet"><img src="{{driver.img}}" alt="" width="24" height="24"> {{driver.name}}</a> <a class="control" data-action="clearDriver" title="No driver"><i class="fa-solid fa-xmark"></i></a>{{else}}<span class="hint">{{#if driverMissing}}Driver not found. {{/if}}Drop a character here to drive it</span>{{/if}}</span>
+    </div>
+  </div>
+</header>

@@ -1,0 +1,30 @@
+<div class="standard-form">
+  <div class="form-grid">
+    <label>What happened <select name="kind">{{selectOptions kinds selected=state.kind}}</select></label>
+    {{#if isFall}}
+    <label title="Table 8-7: 5-9 m 20, 10-29 m 30, 30-59 m 50, 60-149 m 70, 150-499 m 90, 500 m+ 120">Height fallen (metres) <input type="number" name="metres" value="{{state.metres}}" min="0"></label>
+    <label class="toggle-inline" title="A successful Acrobatics check halves falling damage (p. 69)"><span><input type="checkbox" name="breakFall" {{checked state.breakFall}}> Break fall (Acrobatics succeeded): half</span></label>
+    {{/if}}
+    {{#if isCrash}}
+    <label title="Table 8-7: 30 kph 20, 50 kph 30, 100 kph 50, 150 kph 70, 200 kph 90, 500 kph 120, 1,000 kph 150, 2,500 kph 180, +30 per 2,500 more. Between rows, use the greater">Speed (kph) <input type="number" name="kph" value="{{state.kph}}" min="0"></label>
+    {{/if}}
+    {{#if isKnockback}}
+    <label>Knocked back (metres) <input type="number" name="knockMetres" value="{{state.knockMetres}}" min="0"></label>
+    <label>Into (what) <input type="text" name="objectName" value="{{state.objectName}}" placeholder="e.g. brick wall"></label>
+    <label title="The object's Armour rating (Breaking Objects, p. 82): the damage is at most 5 × this">Object's Armour <input type="number" name="objectArmour" value="{{state.objectArmour}}" min="0"></label>
+    {{#if knockCapped}}<p class="hint">Capped at 5 × the object's Armour.</p>{{/if}}
+    {{/if}}
+    {{#if isOther}}
+    <label>What it is <input type="text" name="what" value="{{state.what}}" placeholder="e.g. poison gas, a curse"></label>
+    <label>Damage <input type="number" name="amount" value="{{state.amount}}" min="0"></label>
+    {{#if tagField.free}}<label title="Matched against Achilles Heel, Damage Absorption and Damage Conversion">Damage types <input type="text" name="tagsText" value="{{tagField.text}}" placeholder="e.g. fire, poison"></label>
+    {{else}}<div class="damage-types" title="Matched against Achilles Heel, Damage Absorption and Damage Conversion"><span class="part-label">Damage types</span> {{#each tagField.options as |o|}}<label class="toggle-inline"><span><input type="checkbox" name="tagPick.{{o.index}}" {{checked o.checked}}> {{o.label}}</span></label>{{/each}}</div>{{/if}}
+    {{/if}}
+    <label class="toggle-inline" title="Straight to Health: no Armour, Force Fields, Damage Absorption or other hit questions"><span><input type="checkbox" name="bypass" {{checked state.bypass}}> Ignores protection</span></label>
+  </div>
+  <p class="attack-target">Damage <strong>{{damage}}</strong>{{#if presetTags}} <span class="hint">(type: {{presetTags}})</span>{{/if}}</p>
+  <p class="hint">{{#if targets.length}}To: {{#each targets as |t|}}{{t}}{{#unless @last}}, {{/unless}}{{/each}}{{else}}Select the tokens that take it (characters and vehicles).{{/if}}</p>
+  <footer class="form-footer">
+    <button type="button" data-action="apply" {{#unless targets.length}}disabled{{/unless}}><i class="fa-solid fa-burst"></i> Apply to selected</button>
+  </footer>
+</div>

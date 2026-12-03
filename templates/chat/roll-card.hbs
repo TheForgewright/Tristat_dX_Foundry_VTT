@@ -1,0 +1,53 @@
+<div class="tristat chat-card roll-card">
+  <header class="card-header">
+    {{#if img}}<img src="{{img}}" alt="" width="32" height="32">{{/if}}
+    <h3>{{title}}</h3>
+  </header>
+  <p class="card-skill">{{subtitle}}{{#if diceLabel}} · {{diceLabel}}{{/if}}</p>
+  {{#unless noCheck}}{{#if noTarget}}
+  <div class="card-check">
+    <div class="tristat-dice" title="Click to show the dice">
+      <span class="roll">{{roll}}</span>
+      {{{rollDice}}}
+    </div>
+  </div>
+  {{else}}
+  <div class="card-check {{#if success}}success{{else}}failure{{/if}}">
+    <div class="tristat-dice" title="Click to show the dice">
+      <span class="roll{{#if crit}} {{crit}}{{/if}}"{{#if critText}} title="{{critText}}"{{/if}}>{{roll}}</span> vs <span class="target">{{target}}</span>
+      <strong>{{outcomeText}}</strong>
+      <span class="margin">by {{margin}}</span>
+      {{{rollDice}}}
+    </div>
+  </div>
+  {{/if}}{{/unless}}
+  {{#each notes as |n|}}<p class="card-note">{{n}}</p>{{/each}}
+  {{#if damage}}
+  {{#if damage.effectOnly}}
+  <div class="card-damage{{#if damage.rolled}} tristat-dice{{/if}}"{{#if damage.rolled}} title="Click to show the dice"{{/if}}>
+    No damage. Effect strength <strong class="roll">{{damage.effect}}</strong>
+    <span class="card-note">({{damage.note}})</span>
+    {{{damage.dice}}}
+  </div>
+  {{else}}
+  <div class="card-damage{{#if damage.rolled}} tristat-dice{{/if}}"{{#if damage.rolled}} title="Click to show the dice"{{/if}}>
+    Damage <strong class="roll">{{damage.total}}</strong>
+    <span class="card-note">({{damage.note}})</span>
+    {{{damage.dice}}}
+  </div>
+  {{/if}}
+  {{#if damage.drainNote}}<p class="card-note">Drain: {{damage.drainNote}}.</p>{{/if}}
+  {{#if damage.scopeNotes}}<p class="card-note">{{damage.scopeBasis}}</p>{{#each damage.scopeNotes as |s|}}<p class="card-note">{{s}}</p>{{/each}}{{/if}}
+  {{#if damage.knockback}}<p class="card-note">Knockback {{damage.knockback}} m, before the target's Body, Immovable and Force Field (book p. 70).</p>{{/if}}
+  {{/if}}
+  {{#each landNotes as |n|}}<p class="card-note">{{n}}</p>{{/each}}
+  {{#if attack}}<p class="card-actions">{{#if attack.resist}}<button type="button" class="resist" title="Resist this: your selected token(s) (or your character) make a {{attack.resist}} Stat check (p. 71); the damage is rolled if it takes hold"><i class="fa-solid fa-hand"></i> Resist</button>{{else}}<button type="button" class="defend" title="Defend against this attack: opens the Defence window for your selected token (or your character), filled in with this attack; the damage is rolled after the defence"><i class="fa-solid fa-shield-halved"></i> Defend</button>{{/if}}</p>{{/if}}
+  {{#if buttons.length}}<p class="card-actions">{{#each buttons as |b|}}<button type="button" class="{{b.cls}}"{{#each b.data as |v k|}} data-{{k}}="{{v}}"{{/each}}{{#if b.title}} title="{{b.title}}"{{/if}}>{{#if b.icon}}<i class="{{b.icon}}"></i> {{/if}}{{b.label}}</button> {{/each}}</p>{{/if}}
+  {{#if options.length}}
+  <ul class="card-options">
+    {{#each options as |o|}}
+    <li class="{{#if o.isDisability}}disability{{/if}}"><strong>{{o.label}}</strong>{{#if o.level}} ({{o.level}}){{/if}}{{#if o.note}}: {{o.note}}{{/if}}</li>
+    {{/each}}
+  </ul>
+  {{/if}}
+</div>

@@ -1,0 +1,18 @@
+<section class="tab {{tab.cssClass}}" data-group="primary" data-tab="flaws">
+  <div class="panel">
+    <h3>Reductions</h3>
+    <div class="form-grid">
+      <label>Points per level <input type="number" name="system.reductions.points" value="{{source.reductions.points}}" min="0"></label>
+      <label class="wide">Summary (shown on the character) <input type="text" name="system.reductions.summary" value="{{source.reductions.summary}}"></label>
+    </div>
+    <textarea name="system.reductions.details" rows="3" placeholder="Details">{{source.reductions.details}}</textarea>
+  </div>
+  <div class="panel">
+    <h3>Restrictions</h3>
+    <div class="form-grid">
+      <label>Points <input type="number" name="system.restrictions.points" value="{{source.restrictions.points}}" title="Lowers the cost. Use a negative number to raise it, e.g. −1 for an Item of Power's Restricted Use, −2 for Personal Use."></label>
+      <label class="wide">Summary (shown on the character) <input type="text" name="system.restrictions.summary" value="{{source.restrictions.summary}}"></label>
+    </div>
+    <textarea name="system.restrictions.details" rows="3" placeholder="Details">{{source.restrictions.details}}</textarea>
+  </div>
+</section>

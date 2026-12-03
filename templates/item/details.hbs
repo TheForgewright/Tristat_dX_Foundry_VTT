@@ -1,0 +1,383 @@
+<section class="tab {{tab.cssClass}}" data-group="primary" data-tab="details">
+  <div class="panel form-grid">
+    {{#if isAttribute}}
+      {{#if isGM}}
+      <label>Rulebook attribute <input type="text" name="system.baseName" value="{{source.baseName}}" placeholder="e.g. Flight"></label>
+      <label>Type <select name="system.kind">{{selectOptions kindChoices selected=source.kind}}</select></label>
+      {{#if isUnknownPower}}<p class="hint wide">No level is bought: it costs the Character Points put in (Contents tab).</p>{{else}}
+      <label>Level <input type="number" name="system.level" value="{{source.level}}" min="0"{{#if source.maxLevel}} max="{{source.maxLevel}}" title="Up to level {{source.maxLevel}} (the GM sets the maximum with the progression)"{{/if}}></label>
+      {{#if costPick}}
+      <label>Cost per level <select name="costPick">{{#each costPick.options as |o|}}<option value="{{o.value}}"{{#if o.selected}} selected{{/if}}>{{o.label}}</option>{{/each}}</select></label>
+      {{#if costPick.other}}<label>Own cost per level <input type="number" name="system.costPerLevel" value="{{source.costPerLevel}}" min="0"></label>{{/if}}
+      {{else}}
+      <label>Cost per level <input type="number" name="system.costPerLevel" value="{{source.costPerLevel}}" min="0"></label>
+      {{/if}}
+      <label>Linked stat <select name="system.stat">{{selectOptions statChoices selected=source.stat}}</select></label>
+      {{/if}}
+      {{#if gadgetsAttr}}<label title="Book p. 21: Full gives 1 major and 4 minor Gadgets a level (swap 1 major for 4 minor or back); Reduced gives only one kind, for 1 point a level. A character can have more than one version.">Version <select name="system.gadgetVersion">{{selectOptions gadgetsAttr.versions selected=gadgetsAttr.version}}</select></label>
+      {{#if gadgetsAttr.text}}<label class="wide">Character's gadgets <span class="derived{{#if gadgetsAttr.over}} over{{/if}}">{{gadgetsAttr.text}}</span></label>{{/if}}{{#if gadgetsAttr.onActor}}<p class="wide"><button type="button" data-action="openGadgets"><i class="fa-solid fa-screwdriver-wrench"></i> Label equipment as Gadgets</button></p>{{/if}}{{/if}}
+      {{#if canUseAsAttack}}<label class="toggle-inline wide" title="Using an attribute against an opponent (book p. 71): a Stat check the target resists with Soul. Rolled from the Attributes tab; it can also be prepared to defend with (p. 72)."><span><input type="checkbox" name="system.attack.enabled" {{checked source.attack.enabled}}> Can be used against a target</span></label>{{/if}}
+      <div class="source-ref"><label>Book <input type="text" name="system.book" value="{{source.book}}" placeholder="e.g. Tri-Stat dX Core Rules"></label><label>Page <input type="text" name="system.page" value="{{source.page}}"></label></div>
+      {{#if isNested}}<p class="hint wide">Inside {{nestedIn}}. Changes here are saved into it.</p>{{/if}}
+      {{#if usesPointsPerLevel}}<label>{{#if isContainer}}Points per level for contents{{else}}Points per level for the form{{/if}} <input type="number" name="system.pointsPerLevel" value="{{source.pointsPerLevel}}" min="0"></label>{{/if}}
+      {{#if showCosmetic}}<label class="toggle-inline wide" title="Book p. 11: a 10% size change, change of gender, age ±50%, colours, minor features; Features (Appearance) or Unappealing. No extra abilities."><span><input type="checkbox" name="system.cosmetic" {{checked source.cosmetic}}> Cosmetic only (level 0, 2 points)</span></label>{{/if}}
+      {{#if isSwitchForm}}
+      <label>Token image while transformed <file-picker name="system.formToken" type="image" value="{{source.formToken}}"></file-picker></label>
+      <label>Portrait while transformed <file-picker name="system.formPortrait" type="image" value="{{source.formPortrait}}"></file-picker></label>
+      <p class="hint wide">Both optional. Switch the form on and off with its Transformed box on the character's Attributes tab.</p>
+      {{/if}}
+      {{else}}
+      {{!-- Players: read-only, apart from the level (XP) and choosing a version or options. --}}
+      {{#unless isUnknownPower}}<label>Level <input type="number" name="system.level" value="{{source.level}}" min="0"{{#if source.maxLevel}} max="{{source.maxLevel}}" title="Up to level {{source.maxLevel}}"{{/if}}></label>{{/unless}}
+      {{#if gadgetsAttr}}<label title="Book p. 21: Full gives 1 major and 4 minor Gadgets a level (swap 1 major for 4 minor or back); Reduced gives only one kind, for 1 point a level. A character can have more than one version.">Version <select name="system.gadgetVersion">{{selectOptions gadgetsAttr.versions selected=gadgetsAttr.version}}</select></label>
+      {{#if gadgetsAttr.text}}<label class="wide">Character's gadgets <span class="derived{{#if gadgetsAttr.over}} over{{/if}}">{{gadgetsAttr.text}}</span></label>{{/if}}{{#if gadgetsAttr.onActor}}<p class="wide"><button type="button" data-action="openGadgets"><i class="fa-solid fa-screwdriver-wrench"></i> Label equipment as Gadgets</button></p>{{/if}}{{/if}}
+      {{#if playerCostPick}}<label>Version <select name="costPick">{{#each playerCostPick as |o|}}<option value="{{o.value}}"{{#if o.selected}} selected{{/if}}>{{o.label}}</option>{{/each}}</select></label>{{/if}}
+      {{#if showCosmetic}}<label class="toggle-inline wide" title="Book p. 11: a 10% size change, change of gender, age ±50%, colours, minor features; Features (Appearance) or Unappealing. No extra abilities."><span><input type="checkbox" name="system.cosmetic" {{checked source.cosmetic}}> Cosmetic only (level 0, 2 points)</span></label>{{/if}}
+      {{#if canUseAsAttack}}<label class="toggle-inline wide" title="Using an attribute against an opponent (book p. 71): a Stat check the target resists with Soul. Rolled from the Attributes tab; it can also be prepared to defend with (p. 72)."><span><input type="checkbox" name="system.attack.enabled" {{checked source.attack.enabled}}> Can be used against a target</span></label>{{/if}}
+      {{#each playerDetails as |r|}}<div class="player-detail"{{#if r.title}} title="{{r.title}}"{{/if}}><span class="part-label">{{r.label}}</span> <span class="derived">{{r.value}}</span></div>{{/each}}
+      {{#if formImages}}
+      <label>Token image while transformed <file-picker name="system.formToken" type="image" value="{{source.formToken}}"></file-picker></label>
+      <label>Portrait while transformed <file-picker name="system.formPortrait" type="image" value="{{source.formPortrait}}"></file-picker></label>
+      <p class="hint wide">Both optional. Switch the form on and off with its Transformed box on the character's Attributes tab.</p>
+      {{/if}}
+      {{#if isNested}}<p class="hint wide">Inside {{nestedIn}}. Changes here are saved into it.</p>{{/if}}
+      {{/if}}
+    {{/if}}
+    {{#if isDefect}}
+      {{#if isGM}}
+      <label>Rulebook defect <input type="text" name="system.baseName" value="{{source.baseName}}" placeholder="e.g. Phobia"></label>
+      {{#if pointPick}}
+      <label>Points <select name="pointPick">{{#each pointPick.options as |o|}}<option value="{{o.value}}"{{#if o.selected}} selected{{/if}}>{{o.label}}</option>{{/each}}</select></label>
+      {{#if pointPick.other}}<label>Own points <input type="number" name="system.points" value="{{source.points}}" min="0"></label>{{/if}}
+      {{else}}
+      <label>Points <input type="number" name="system.points" value="{{source.points}}" min="0"></label>
+      {{/if}}
+      <div class="source-ref"><label>Book <input type="text" name="system.book" value="{{source.book}}" placeholder="e.g. Tri-Stat dX Core Rules"></label><label>Page <input type="text" name="system.page" value="{{source.page}}"></label></div>
+      <label class="wide">Notes <input type="text" name="system.notes" value="{{source.notes}}"></label>
+      {{#if defectLimits}}<label title="For defects marked &quot;Linked to Attribute&quot; (Burns Energy, Limited Use, Activation Time, Concentration...)">Limits attribute <select name="system.attribute">{{selectOptions attributeChoices selected=source.attribute}}</select></label>{{/if}}
+      {{#if isBurnsEnergy}}<label class="toggle-inline" title="Ticked: the attribute is used over time (Flight, Invisibility) and costs the per-time rate while on, asked each round. Unticked: paid each use (book p. 51)."><span><input type="checkbox" name="system.sustained" {{checked source.sustained}}> Sustained</span></label>{{/if}}
+      {{else}}
+      {{#if playerPointPick}}<label>Version <select name="pointPick">{{#each playerPointPick as |o|}}<option value="{{o.value}}"{{#if o.selected}} selected{{/if}}>{{o.label}}</option>{{/each}}</select></label>
+      {{else}}<div class="player-detail"><span class="part-label">Points</span> <span class="derived">{{source.points}}</span></div>{{/if}}
+      {{#if defectLimits}}<label title="For defects marked &quot;Linked to Attribute&quot; (Burns Energy, Limited Use, Activation Time, Concentration...)">Limits attribute <select name="system.attribute">{{selectOptions attributeChoices selected=source.attribute}}</select></label>{{/if}}
+      {{#if isBurnsEnergy}}<label class="toggle-inline" title="Ticked: the attribute is used over time (Flight, Invisibility) and costs the per-time rate while on, asked each round. Unticked: paid each use (book p. 51)."><span><input type="checkbox" name="system.sustained" {{checked source.sustained}}> Sustained</span></label>{{/if}}
+      {{#each playerDetails as |r|}}<div class="player-detail"><span class="part-label">{{r.label}}</span> <span class="derived">{{r.value}}</span></div>{{/each}}
+      {{/if}}
+    {{/if}}
+    {{#if isWeapon}}
+      <label>Rolls with <select name="system.skill">{{selectOptions weaponSkillChoices selected=source.skill}}</select></label>
+      {{#if linkedAttack}}<label title="Made from {{linkedAttack.name}}: its damage and abilities follow the attack. Change them there.">Damage <span class="derived">{{linkedAttack.total}}{{#if linkedAttack.raised}} ({{source.damage}} + {{linkedAttack.raisedDamage}} raised){{/if}}</span> <span class="hint">from {{linkedAttack.name}}</span></label>
+      {{else}}<label title="Without ACV. For a Special Attack, damage ÷ 20 is its effective level (level + disabilities − abilities), which sets how much its Drain abilities take">Damage <input type="number" name="system.damage" value="{{source.damage}}"></label>{{/if}}
+      {{#if weaponOnActor}}<label>ACV + damage <span class="derived">{{weaponTotalDamage}}</span></label>{{/if}}
+      <label title="Left at 0, a weapon's Armour is its damage value (book p. 83)">Armour{{#unless source.armor}} <span class="hint">(0: uses its damage, {{source.damage}})</span>{{/unless}} <input type="number" name="system.armor" value="{{source.armor}}" min="0"></label>
+      <label title="Max HP above 0: blocking damage over its Armour comes off its HP, and at 0 it stops working until repaired. 0: hits are counted instead (book p. 82)">Current HP <input type="number" name="system.hp.value" value="{{source.hp.value}}" min="0"></label>
+      <label title="0 = no HP: treated as a static object">Max HP <input type="number" name="system.hp.max" value="{{source.hp.max}}" min="0"></label>
+      {{#if weaponOnActor}}<label title="An Item of Power weapon counts +5 Armour per level against breaking on armour (book p. 83)">Is an Item of Power <select name="system.itemOfPower">{{selectOptions weaponIopChoices selected=source.itemOfPower}}</select></label>{{/if}}
+      {{#if weaponFlare}}<label title="The sense this Flare overloads (book p. 33: Flare can cover other senses, e.g. an acoustic attack that deafens)">Flare affects <select name="system.flareSense">{{selectOptions flareSenseChoices selected=source.flareSense}}</select></label>
+      {{#if flareIsSixth}}<label title="Which Sixth Sense category it overwhelms; only characters with it are affected">Sixth Sense category <input type="text" name="system.flareSixth" value="{{source.flareSixth}}" list="flare-sixth" placeholder="e.g. Magic"><datalist id="flare-sixth">{{#each sixthCategories as |c|}}<option value="{{c}}">{{/each}}</datalist></label>{{/if}}{{/if}}
+      {{#if followsChoices}}<label title="Linked (Attack), book p. 34: when the master attack hits and gets past Armour, this one is offered to roll, with no defence and no Armour">Follows <select name="system.follows">{{selectOptions followsChoices selected=source.follows}}</select></label>{{/if}}
+      {{#if weaponIncapacitating}}<label title="The Stat the target checks with against Incapacitating, chosen when the attack is designed (book p. 35)">Incapacitating checks <select name="system.incapacitateStat">{{selectOptions statChoices selected=source.incapacitateStat}}</select></label>{{/if}}
+      {{#if system.shotsMax}}<label>Shots left (of {{system.shotsMax}}) <input type="number" name="system.shots" value="{{source.shots}}" min="0" max="{{system.shotsMax}}"></label>{{/if}}
+      <div class="source-ref"><label>Book <input type="text" name="system.book" value="{{source.book}}" placeholder="e.g. Tri-Stat dX Core Rules"></label><label>Page <input type="text" name="system.page" value="{{source.page}}"></label></div>
+      <label title="Times it has blocked a hit; roughly 5-10 break it, GM's call (book p. 82)">Hits taken blocking <input type="number" name="system.blockDamage.hits" value="{{source.blockDamage.hits}}" min="0"></label>
+      <label class="toggle-inline"><span><input type="checkbox" name="system.blockDamage.destroyed" {{checked source.blockDamage.destroyed}}> Destroyed (can't block)</span></label>
+      <p class="hint wide">Abilities and disabilities are on the Options tab.</p>
+    {{/if}}
+    {{#if isAttackOption}}
+      <label>Type <select name="system.group">{{selectOptions attackGroupChoices selected=source.group}}</select></label>
+      <label>Book option <select name="system.key">{{selectOptions attackKeyChoices selected=source.key}}</select></label>
+      <label class="toggle-inline"><span><input type="checkbox" name="system.hasValue" {{checked source.hasValue}}> Has a value (intensity)</span></label>
+      {{#if source.hasValue}}<label>Maximum value <input type="number" name="system.max" value="{{source.max}}" min="1"></label>{{/if}}
+      <div class="source-ref"><label>Book <input type="text" name="system.book" value="{{source.book}}" placeholder="e.g. Tri-Stat dX Core Rules"></label><label>Page <input type="text" name="system.page" value="{{source.page}}"></label></div>
+      <p class="hint wide">{{attackOptionInfo}} Drag this onto a weapon's Options tab to add it.</p>
+    {{/if}}
+    {{#if isArmor}}
+      <label>Kind <select name="system.kind">{{selectOptions armorKindChoices selected=source.kind}}</select></label>
+      <label>Armour value <input type="number" name="system.value" value="{{source.value}}" min="0"></label>
+      <label class="wide">Penalties <input type="text" name="system.penalty" value="{{source.penalty}}" placeholder="e.g. −2 on Body-related checks"></label>
+      <label class="toggle-inline"><span><input type="checkbox" name="system.equipped" {{checked source.equipped}}> Worn / ready</span></label>
+      <label>Current HP <input type="number" name="system.hp.value" value="{{source.hp.value}}" min="0"></label>
+      <label>Max HP <input type="number" name="system.hp.max" value="{{source.hp.max}}" min="0"></label>
+      <div class="source-ref"><label>Book <input type="text" name="system.book" value="{{source.book}}" placeholder="e.g. Tri-Stat dX Core Rules"></label><label>Page <input type="text" name="system.page" value="{{source.page}}"></label></div>
+      <label title="Times it has blocked a hit; roughly 5-10 break it, GM's call (book p. 82)">Hits taken blocking <input type="number" name="system.blockDamage.hits" value="{{source.blockDamage.hits}}" min="0"></label>
+      <label class="toggle-inline"><span><input type="checkbox" name="system.blockDamage.destroyed" {{checked source.blockDamage.destroyed}}> Destroyed (can't block)</span></label>
+    {{/if}}
+    {{#if isGear}}
+      <label>Cost <input type="text" name="system.cost" value="{{source.cost}}" placeholder="e.g. 50 gp"></label>
+      {{#unless isVehicleItem}}<label>Current HP <input type="number" name="system.hp.value" value="{{source.hp.value}}" min="0"></label>
+      <label>Max HP <input type="number" name="system.hp.max" value="{{source.hp.max}}" min="0"></label>{{/unless}}
+      {{#if vehicleLink}}<label title="The vehicle this item stands for. Pick an existing one to take it over (its owners get Owner on it; a GM must be online); None makes a new one from the line's car button">Vehicle <select name="flags.tristat.vehicleActor">{{selectOptions vehicleLink.choices selected=vehicleLink.selected}}</select></label>{{/if}}
+      {{#if isVehicleItem}}<p class="hint wide">Its Health, Armour and the rest are on the vehicle itself (the car link on the character's equipment line).</p>{{else}}
+      <label class="toggle-inline" title="It can be used for a Block Defence, like a shield"><span><input type="checkbox" name="system.canBlock" {{checked source.canBlock}}> Can block like a shield</span></label>
+      {{#if source.canBlock}}<label>Armour when blocking <input type="number" name="system.blockArmour" value="{{source.blockArmour}}" min="0"></label>
+      <label title="Times it has blocked a hit; roughly 5-10 break it, GM's call (book p. 82)">Hits taken blocking <input type="number" name="system.blockDamage.hits" value="{{source.blockDamage.hits}}" min="0"></label>
+      <label class="toggle-inline"><span><input type="checkbox" name="system.blockDamage.destroyed" {{checked source.blockDamage.destroyed}}> Destroyed (can't block)</span></label>
+      {{/if}}{{/if}}
+      <div class="source-ref"><label>Book <input type="text" name="system.book" value="{{source.book}}" placeholder="e.g. Tri-Stat dX Core Rules"></label><label>Page <input type="text" name="system.page" value="{{source.page}}"></label></div>
+    {{/if}}
+    {{#if damageTypes}}
+      {{#if damageTypes.readOnly}}<div class="player-detail wide"><span class="part-label">{{damageTypes.label}}</span> <span class="derived">{{#if damageTypes.text}}{{damageTypes.text}}{{else}}any{{/if}}</span></div>
+      {{else if damageTypes.free}}<label class="wide" title="{{damageTypes.hint}}">{{damageTypes.label}} <input type="text" name="damageTypesText" value="{{damageTypes.text}}" placeholder="e.g. fire, silver"></label>
+      {{else}}<div class="wide damage-types" title="{{damageTypes.hint}}"><span class="part-label">{{damageTypes.label}}</span> {{#each damageTypes.options as |o|}}<label class="toggle-inline"><span><input type="checkbox" name="damageTypePick.{{o.index}}" {{checked o.checked}}> {{o.label}}{{#if o.unlisted}} (not on the list){{/if}}</span></label>{{/each}}</div>{{/if}}
+    {{/if}}
+    {{#if vulnerability}}<label class="toggle-inline wide" title="Book p. 57: while it's near, {{vulnerability.text}}. Also switched from the character's Defects tab and at round start."><span><input type="checkbox" name="system.exposed" {{checked vulnerability.exposed}}> Exposed now: {{vulnerability.text}}</span></label>{{/if}}
+  </div>
+  {{#if gadgetPanel}}
+  <div class="panel gadget-panel gadget-drop">
+    <h3>{{gadgetPanel.title}}</h3>
+    <div class="form-grid">
+      {{#if gadgetPanel.self}}<label class="toggle-inline" title="Counts against the character's Gadgets attribute. Gadgets attached to it count on their own either way"><span><input type="checkbox" name="system.gadget.counted" {{checked source.gadget.counted}}{{#if gadgetPanel.lockSelf}} disabled{{/if}}> Counts toward Gadgets</span></label>
+      <label>Kind <select name="system.gadget.kind"{{#if gadgetPanel.lockSelf}} disabled{{/if}}>{{selectOptions gadgetPanel.kinds selected=source.gadget.kind}}</select></label>
+      <label title="An expensive item can count as two or more Gadgets (book p. 21)">Slots <input type="number" name="system.gadget.slots" value="{{source.gadget.slots}}" min="1"{{#if gadgetPanel.lockSelf}} disabled{{/if}}></label>{{else}}<p class="hint wide">It doesn't count toward Gadgets itself.</p>{{/if}}
+      {{#if gadgetPanel.text}}<label class="wide">Character's gadgets <span class="derived{{#if gadgetPanel.over}} over{{/if}}">{{gadgetPanel.text}}</span></label>{{/if}}
+    </div>
+    {{#if gadgetPanel.attached.length}}
+    <table class="tristat-table items"><thead><tr><th>Attached</th><th>Counts</th><th>Kind</th><th>Slots</th><th></th></tr></thead><tbody>
+      {{#each gadgetPanel.attached as |a|}}<tr data-index="{{a.index}}"><th{{#if a.does}} class="has-breakdown" title="{{a.does}}"{{/if}}>{{a.name}}</th>
+        <td><input type="checkbox" name="gadgetAttached.{{a.index}}.counted" {{checked a.counted}}></td>
+        <td><select name="gadgetAttached.{{a.index}}.kind">{{selectOptions @root.gadgetPanel.kinds selected=a.kind}}</select></td>
+        <td><input type="number" name="gadgetAttached.{{a.index}}.slots" value="{{a.slots}}" min="1"></td>
+        <td class="controls"><a class="control" data-action="removeGadget" title="Remove"><i class="fa-solid fa-trash"></i></a></td></tr>{{/each}}
+    </tbody></table>
+    {{/if}}
+    <p class="hint">Drag weapons, armour or gear here to attach them{{#if gadgetPanel.vehicle}}; they're installed on the vehicle made from this item{{/if}}.</p>
+  </div>
+  {{/if}}
+  {{#if gearUse}}
+  <div class="panel gear-use grants-drop">
+    <h3>Used on Someone</h3>
+    <div class="form-grid">
+      <label title="0 or blank: it just works. Above 0: rolled against like a Stat (2dX, roll under), so it can always critically fail">Check value <input type="number" name="system.useCheck" value="{{source.useCheck}}" min="0"></label>
+      <label class="toggle-inline" title="Each use counts one down"><span><input type="checkbox" name="system.consumable" {{checked source.consumable}}> Used up</span></label>
+      {{#if source.consumable}}<label>How many <input type="number" name="system.quantity" value="{{source.quantity}}" min="0"></label>{{/if}}
+      <label title="Counts as healing received today (p. 21)">Heals <input type="number" name="system.useHeal" value="{{source.useHeal}}" min="0"></label>
+      <label>Restores Energy <input type="number" name="system.useEnergy" value="{{source.useEnergy}}" min="0"></label>
+      <label title="Each Stat">Restores drained <input type="number" name="system.useRestoreDrain" value="{{source.useRestoreDrain}}" min="0"></label>
+      {{#if gearUse.grants.length}}<label>Granted for <select name="system.grantDuration.kind">{{selectOptions gearUse.durations selected=source.grantDuration.kind}}</select></label>
+      {{#if gearUse.isRounds}}<label>Rounds <input type="number" name="system.grantDuration.rounds" value="{{source.grantDuration.rounds}}" min="1"></label>{{/if}}{{/if}}
+    </div>
+    {{#if gearUse.grants.length}}
+    <table class="tristat-table items"><thead><tr><th>Grants (while it lasts)</th><th>Level</th><th></th></tr></thead><tbody>
+      {{#each gearUse.grants as |g|}}<tr data-index="{{g.index}}"><th>{{g.name}}</th><td><input type="number" name="grantLevels.{{g.index}}" value="{{g.level}}" min="1"></td>
+        <td class="controls"><a class="control" data-action="removeGrant" title="Remove"><i class="fa-solid fa-trash"></i></a></td></tr>{{/each}}
+    </tbody></table>
+    {{/if}}
+    {{#if gearUse.attacks.length}}
+    <table class="tristat-table items"><thead><tr><th title="They land automatically, at full damage, with no defence, Armour or Force Field">Hits them with</th><th></th></tr></thead><tbody>
+      {{#each gearUse.attacks as |a|}}<tr data-index="{{a.index}}"><th>{{a.name}}</th><td class="controls"><a class="control" data-action="removeUseAttack" title="Remove"><i class="fa-solid fa-trash"></i></a></td></tr>{{/each}}
+    </tbody></table>
+    {{/if}}
+    <p class="hint">Drag attributes here for what it grants for a while, and Special Attacks for what it does to them (they land automatically, at full damage, with no defence).</p>
+  </div>
+  {{#each gearUse.stages as |st|}}
+  <div class="panel gear-use stage-drop" data-stage="{{st.index}}">
+    <h3>Then (stage {{st.number}}) <a class="control" data-action="removeStage" title="Remove this stage"><i class="fa-solid fa-trash"></i></a></h3>
+    <div class="form-grid">
+      <label>When <select name="laterStages.{{st.index}}.when">{{selectOptions @root.gearUse.whenChoices selected=st.when}}</select></label>
+      {{#if st.afterRounds}}<label>Rounds <input type="number" name="laterStages.{{st.index}}.rounds" value="{{st.rounds}}" min="1"></label>{{/if}}
+      <label title="Counts as healing received today (p. 21)">Heals <input type="number" name="laterStages.{{st.index}}.heal" value="{{st.heal}}" min="0"></label>
+      <label>Restores Energy <input type="number" name="laterStages.{{st.index}}.energy" value="{{st.energy}}" min="0"></label>
+      <label title="Each Stat">Restores drained <input type="number" name="laterStages.{{st.index}}.restoreDrain" value="{{st.restoreDrain}}" min="0"></label>
+      {{#if st.grants.length}}<label>Granted for <select name="laterStages.{{st.index}}.grantDuration.kind">{{selectOptions @root.gearUse.durations selected=st.durationKind}}</select></label>
+      {{#if st.durationRounds}}<label>Rounds <input type="number" name="laterStages.{{st.index}}.grantDuration.rounds" value="{{st.durationValue}}" min="1"></label>{{/if}}{{/if}}
+    </div>
+    {{#if st.grants.length}}<table class="tristat-table items"><thead><tr><th>Grants</th><th>Level</th><th></th></tr></thead><tbody>
+      {{#each st.grants as |g|}}<tr data-index="{{g.index}}"><th>{{g.name}}</th><td><input type="number" name="stageGrantLevels.{{st.index}}.{{g.index}}" value="{{g.level}}" min="1"></td>
+        <td class="controls"><a class="control" data-action="removeStageEntry" data-list="grants" title="Remove"><i class="fa-solid fa-trash"></i></a></td></tr>{{/each}}</tbody></table>{{/if}}
+    {{#if st.attacks.length}}<table class="tristat-table items"><thead><tr><th>Hits them with</th><th></th></tr></thead><tbody>
+      {{#each st.attacks as |a|}}<tr data-index="{{a.index}}"><th>{{a.name}}</th><td class="controls"><a class="control" data-action="removeStageEntry" data-list="attacks" title="Remove"><i class="fa-solid fa-trash"></i></a></td></tr>{{/each}}</tbody></table>{{/if}}
+    <p class="hint">Drag attributes (granted) and Special Attacks (applied) here.</p>
+  </div>
+  {{/each}}
+  <p><button type="button" data-action="addStage" title="Something more that happens later: after some rounds, or when the stage before wears off (a stim's backlash)"><i class="fa-solid fa-plus"></i> Add a later stage</button></p>
+  {{/if}}
+  {{#if linkPanel}}
+  <div class="panel link-settings">
+    <h3>Link</h3>
+    <p class="hint">Links the user and a target: every Energy and Health cost either pays is shared, half each, rounded up. A willing target accepts; an unwilling one makes an opposed check. Range and Duration come from the PMVs.</p>
+    <div class="form-grid">
+      <label>User rolls <select name="system.link.userStat">{{selectOptions linkPanel.stats selected=linkPanel.link.userStat}}</select></label>
+      <label>Target resists with <select name="system.link.resistStat">{{selectOptions linkPanel.stats selected=linkPanel.link.resistStat}}</select></label>
+      {{#if linkPanel.lines}}<label title="Its rank is added to the user's check">Power Usage line <select name="system.link.powerUsageLine">{{selectOptions linkPanel.lines selected=linkPanel.link.powerUsageLine}}</select></label>{{/if}}
+      <label title="Added to the user's check: a number or a formula (anything on the sheet, e.g. @mind)">Bonus <input type="text" name="system.link.bonus" value="{{linkPanel.link.bonus}}" placeholder="e.g. 2"></label>
+    </div>
+  </div>
+  {{/if}}
+  {{#if specialDefence}}
+  <div class="panel special-defences">
+    <h3>What it resists</h3>
+    <p class="hint">One slot per level (book p. 36): 1 slot gives +3 to the Stat check against it, 2 slots +6. Flare, Irritant and Incapacitating are added to their checks; others are reminders for the GM. <strong{{#if specialDefence.over}} class="warning"{{/if}}>{{specialDefence.used}} of {{specialDefence.level}} slots used</strong></p>
+    <table class="tristat-table">
+      <tbody>
+        {{#each specialDefence.rows as |r|}}
+        <tr data-index="{{r.index}}">
+          <td><input type="text" name="system.specialDefences.{{r.index}}.name" value="{{r.name}}" placeholder="e.g. Flare" list="special-defence-picks"></td>
+          <td><select name="system.specialDefences.{{r.index}}.slots"><option value="1"{{#unless r.two}} selected{{/unless}}>1 slot (+3)</option><option value="2"{{#if r.two}} selected{{/if}}>2 slots (+6)</option></select></td>
+          <td class="controls"><a class="control" data-action="deleteSpecialDefence" title="Remove"><i class="fa-solid fa-trash"></i></a></td>
+        </tr>
+        {{else}}
+        <tr><td class="empty">None yet.</td></tr>
+        {{/each}}
+      </tbody>
+    </table>
+    <datalist id="special-defence-picks">{{#each specialDefence.picks as |p|}}<option value="{{p}}"></option>{{/each}}</datalist>
+    <button type="button" class="add" data-action="addSpecialDefence"><i class="fa-solid fa-plus"></i> Add what it resists</button>
+  </div>
+  {{/if}}
+  {{#if confined}}<p class="hint">{{confined}}</p>{{/if}}
+  {{#if sensoryImpairment}}
+  <div class="panel sensory-impairment">
+    <h3>Senses</h3>
+    <p class="hint">A diminished sense is −4 on Notice checks with it; a lost one can't be used (book p. 55).{{#if sensoryImpairment.points}} These picks are {{sensoryImpairment.points}} BP in the book{{#if sensoryImpairment.mismatch}} <strong class="warning">(this defect is set to {{source.points}})</strong>{{/if}}.{{/if}}</p>
+    <div class="form-grid">
+      {{#each sensoryImpairment.rows as |r|}}<label>{{r.label}} <select name="system.senseImpairments.{{r.key}}">{{selectOptions @root.sensoryImpairment.levels selected=r.value}}</select></label>{{/each}}
+    </div>
+  </div>
+  {{/if}}
+  {{#if physicalImpairment}}
+  <div class="panel physical-impairment">
+    <h3>What's Impaired</h3>
+    <p class="hint">Agreed with the GM (book p. 54). A hand or arm takes one hand off the character's free hands each; impaired movement sets running speed to a percentage.</p>
+    <table class="tristat-table">
+      <tbody>
+        {{#each physicalImpairment.rows as |r|}}
+        <tr data-index="{{r.index}}">
+          <td><select name="system.impairments.{{r.index}}.kind">{{selectOptions @root.physicalImpairment.kinds selected=r.kind}}</select></td>
+          <td>{{#if r.isOther}}<input type="text" name="system.impairments.{{r.index}}.text" value="{{r.text}}" placeholder="e.g. can't speak">{{else if r.isMovement}}<input type="number" name="system.impairments.{{r.index}}.amount" value="{{r.amount}}" min="0" max="100"> % speed{{else}}<input type="number" name="system.impairments.{{r.index}}.amount" value="{{r.amount}}" min="1"> hand(s){{/if}}</td>
+          <td class="controls"><a class="control" data-action="deleteImpairment" title="Remove"><i class="fa-solid fa-trash"></i></a></td>
+        </tr>
+        {{else}}
+        <tr><td class="empty">None yet.</td></tr>
+        {{/each}}
+      </tbody>
+    </table>
+    <button type="button" class="add" data-action="addImpairment"><i class="fa-solid fa-plus"></i> Add an impairment</button>
+  </div>
+  {{/if}}
+  {{#if bane}}
+  <div class="panel bane">
+    <h3>Bane</h3>
+    <div class="form-grid">
+      <label>How it reaches them <select name="system.bane.contact">{{selectOptions bane.contacts selected=bane.contact}}</select></label>
+      <label>How rare it is <select name="system.bane.rarity">{{selectOptions bane.rarities selected=bane.rarity}}</select></label>
+      <label class="toggle-inline wide" title="Also switched from the character's Defects tab and at round start"><span><input type="checkbox" name="system.exposed" {{checked bane.exposed}}> Exposed now: {{bane.text}} at the start of each turn</span></label>
+    </div>
+  </div>
+  {{/if}}
+  {{#if trigger}}
+  <div class="panel trigger">
+    <h3>When It's Triggered</h3>
+    <p class="hint">The book gives no numbers: the GM sets them. The GM's trigger on the Defects tab rolls this check; on a failure the condition lasts as set, with its penalty on every check.</p>
+    <div class="form-grid">
+      <label>Check <select name="system.trigger.stat">{{selectOptions trigger.stats selected=trigger.stat}}</select></label>
+      <label title="Blank: −2 per BP ({{trigger.defaultMod}})">Modifier <input type="number" name="system.trigger.mod" value="{{trigger.mod}}" placeholder="{{trigger.defaultMod}}"></label>
+      <label>Penalty while it lasts <input type="number" name="system.trigger.penalty" value="{{trigger.penalty}}" max="0"></label>
+      <label>Lasts <select name="system.trigger.duration">{{selectOptions trigger.durations selected=trigger.duration}}</select></label>
+      {{#if trigger.isRounds}}<label>Rounds <input type="number" name="system.trigger.rounds" value="{{trigger.rounds}}" min="1"></label>{{/if}}
+    </div>
+  </div>
+  {{/if}}
+  {{#if backlash}}
+  <div class="panel backlash">
+    <h3>Backlash</h3>
+    <p class="hint">Agreed with the GM (book p. 51). When a check to use the linked attribute fails by {{backlash.threshold}} or more, its card offers these, applied together.</p>
+    <table class="tristat-table">
+      <tbody>
+        {{#each backlash.rows as |r|}}
+        <tr data-index="{{r.index}}">
+          <td><select name="system.backlash.{{r.index}}.kind">{{selectOptions @root.backlash.kinds selected=r.kind}}</select></td>
+          {{#if r.isNote}}<td colspan="2"><input type="text" name="system.backlash.{{r.index}}.text" value="{{r.text}}" placeholder="e.g. forgets the last hour"></td>
+          {{else}}<td><input type="number" name="system.backlash.{{r.index}}.amount" value="{{r.amount}}" min="0" title="How much"></td>
+          <td>{{#if r.isStat}}<select name="system.backlash.{{r.index}}.stat">{{selectOptions @root.backlash.stats selected=r.stat}}</select> <select name="system.backlash.{{r.index}}.duration">{{selectOptions @root.backlash.durations selected=r.duration}}</select>{{#if r.isRounds}} <input type="number" name="system.backlash.{{r.index}}.rounds" value="{{r.rounds}}" min="1" title="Rounds">{{/if}}{{/if}}</td>{{/if}}
+          <td class="controls"><a class="control" data-action="deleteBacklash" title="Remove"><i class="fa-solid fa-trash"></i></a></td>
+        </tr>
+        {{else}}
+        <tr><td class="empty">None yet: the card says the GM decides.</td></tr>
+        {{/each}}
+      </tbody>
+    </table>
+    <button type="button" class="add" data-action="addBacklash"><i class="fa-solid fa-plus"></i> Add an effect</button>
+  </div>
+  {{/if}}
+  {{#if senses}}
+  <div class="panel senses">
+    <h3>{{#if senses.sb}}What it blocks{{else if senses.hs}}Senses and techniques{{else}}What it detects{{/if}}</h3>
+    <p class="hint">{{#if senses.sb}}One pick per level (book p. 30): a sense, a Sixth Sense category or a detection technique. Checks using it take −4 inside the field (2 = blocked twice, −8, if the GM allows). Use it from the character's Attributes tab.{{else if senses.hs}}One pick per level (book p. 22): a sense (+4 to notice with it; 2 = taken twice, +8), a Sixth Sense category it sharpens, or a technique (something new it can do, no bonus to notice).{{else}}One category per level (book p. 31), as agreed with the GM: magic, evil, a person, a kind of object…{{/if}}
+      <strong{{#if senses.over}} class="warning"{{/if}}>{{senses.summary}}</strong>{{#if senses.over}} <span class="warning">More picks than levels.</span>{{/if}}</p>
+    <table class="tristat-table senses">
+      <tbody>
+        {{#each senses.rows as |r|}}
+        <tr data-index="{{r.index}}">
+          {{#if @root.senses.hs}}<td><select name="system.senses.{{r.index}}.kind">{{selectOptions @root.senses.kindChoices selected=r.kind}}</select></td>{{/if}}
+          <td>{{#if r.isSense}}{{else}}<input type="text" name="system.senses.{{r.index}}.name" value="{{r.name}}" placeholder="{{#if r.isSixth}}Which Sixth Sense category{{else if r.isTechnique}}Which technique{{else}}Category{{/if}}" list="{{#if r.isSixth}}sense-categories{{else if r.isTechnique}}sense-techniques{{/if}}">{{/if}}</td>
+          {{#if @root.senses.hs}}<td>{{#if r.oneLevel}}{{else}}<select name="system.senses.{{r.index}}.level"><option value="1"{{#unless r.twice}} selected{{/unless}}>Once ({{#if @root.senses.sb}}−4{{else}}+4{{/if}})</option><option value="2"{{#if r.twice}} selected{{/if}}>Twice ({{#if @root.senses.sb}}−8{{else}}+8{{/if}})</option></select>{{/if}}</td>{{/if}}
+          <td class="controls"><a class="control" data-action="deleteSense" title="Remove"><i class="fa-solid fa-trash"></i></a></td>
+        </tr>
+        {{else}}
+        <tr><td class="empty">None yet.</td></tr>
+        {{/each}}
+      </tbody>
+    </table>
+    <datalist id="sense-techniques">{{#each senses.techniques as |t|}}<option value="{{t}}">{{/each}}</datalist>
+    <datalist id="sense-categories">{{#each senses.categories as |c|}}<option value="{{c}}">{{/each}}</datalist>
+    <button type="button" class="add" data-action="addSense"><i class="fa-solid fa-plus"></i> {{#if senses.hs}}Add a pick{{else}}Add a category{{/if}}</button>
+  </div>
+  {{/if}}
+
+  {{#if attackStatChoices}}
+<div class="panel attribute-attack">
+  <h3>Against a Target <span class="hint">(book p. 71: a Stat check; the target resists, and is affected if that fails)</span>
+    {{#if attackOnCharacter}}<button type="button" data-action="rollAttributeAttack" title="Open the Attack window for it (roll it, or prepare it to defend with, p. 72)"><i class="fa-solid fa-crosshairs"></i> Roll</button>{{/if}}</h3>
+  <div class="form-grid">
+    <label>Rolls <select name="system.attack.stat">{{selectOptions attackStatChoices selected=source.attack.stat}}</select></label>
+    <label title="Soul unless the GM says Body or Mind fits better (p. 71)">Resisted with <select name="system.attack.resistStat">{{selectOptions resistChoices selected=source.attack.resistStat}}</select></label>
+    <label title="Damage, or with No Damage how strong its effects are (Drain: 1 per 20)">Damage / effect strength <input type="number" name="system.attack.damage" value="{{source.attack.damage}}" min="0"></label>
+  </div>
+  <div class="option-add">
+    <select aria-label="Ability or disability to add">
+      <option value="">— Add an ability or disability —</option>
+      {{#each attackOptionChoices as |g|}}<optgroup label="{{g.label}}">{{#each g.options as |o|}}<option value="{{o.value}}">{{o.label}}</option>{{/each}}</optgroup>{{/each}}
+    </select>
+    <button type="button" data-action="addAttackOption"><i class="fa-solid fa-plus"></i> Add</button>
+  </div>
+  <table class="tristat-table options">
+    <thead><tr><th>Option</th><th>Type</th><th>Value</th><th>Note</th><th></th></tr></thead>
+    <tbody>
+      {{#each attackOptions as |o|}}
+      <tr data-index="{{o.index}}">
+        <th>{{o.label}}</th>
+        <td>{{o.kind}}</td>
+        <td>{{#if o.hasValue}}<input type="number" name="attackOptions.{{o.index}}.level" value="{{o.level}}" min="1" max="{{o.max}}"> / {{o.max}}{{else}}—{{/if}}</td>
+        <td class="note">{{o.note}}</td>
+        <td class="controls"><a class="control" data-action="removeAttackOption" title="Remove"><i class="fa-solid fa-trash"></i></a></td>
+      </tr>
+      {{else}}
+      <tr><td colspan="5" class="empty">None: it does its damage, resisted.</td></tr>
+      {{/each}}
+    </tbody>
+  </table>
+</div>
+  {{/if}}
+  {{#if isAttribute}}
+  <div class="panel">
+    <h3>Point Total</h3>
+    <table class="tristat-table">
+      <tbody>
+        {{#if isUnknownPower}}<tr><th>Character Points put in</th><td class="derived">{{system.levelSpent}}</td></tr>{{else}}
+        <tr><th>Level × (cost − reductions) − restrictions</th><td class="derived">{{system.levelSpent}}</td></tr>
+        <tr><th>PMV levels</th><td class="derived">{{system.pmvSpent}}</td></tr>{{/if}}
+        {{#if source.extraPoints}}<tr><th>Extra points for Agents</th><td class="derived">{{source.extraPoints}}</td></tr>{{/if}}
+        {{#if system.cosmeticCost}}<tr><th>Cosmetic Alternate Form (level 0)</th><td class="derived">{{system.cosmeticCost}}</td></tr>{{/if}}
+        <tr class="total"><th>Total</th><td class="derived">{{system.total}}</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  {{/if}}
+  {{#if descriptionOnDetails}}
+  <div class="panel details-description">
+    <h3>Description</h3>
+    {{formInput descriptionField value=source.description enriched=enrichedDescription name="system.description" toggled=true}}
+  </div>
+  {{/if}}
+</section>

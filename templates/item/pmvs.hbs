@@ -1,0 +1,45 @@
+<section class="tab {{tab.cssClass}}" data-group="primary" data-tab="pmvs">
+  {{#if noPmvs}}
+  <div class="panel"><p class="hint">A Special Attack has no PMVs (book). Its reach comes from its Abilities: Area Effect (a blast, 1 m radius per level, doubled by each extra), Spreading (an extra target per level) and Long Range.</p></div>
+  {{else}}
+  <div class="panel">
+    <p class="hint">Level 0–{{pmvMax}}. Reversed runs 1–{{pmvMax}} and reads the scale from the largest down (0 is not allowed).</p>
+    <table class="tristat-table">
+      <thead><tr><th>PMV</th><th>Level</th><th>Reversed</th><th>Means</th><th>Relevant</th><th>Optional</th></tr></thead>
+      <tbody>
+        {{#each pmvRows as |p|}}
+        <tr>
+          <th>{{p.label}}</th>
+          <td><input type="number" name="system.pmvs.{{p.key}}" value="{{p.value}}" min="{{p.min}}" max="{{@root.pmvMax}}"></td>
+          <td><input type="checkbox" name="system.pmvs.reversed.{{p.key}}" {{checked p.reversed}}></td>
+          <td>{{p.text}}</td>
+          <td><input type="checkbox" name="system.pmvs.relevant.{{p.key}}" {{checked p.relevant}}></td>
+          <td><input type="checkbox" name="system.pmvs.optional.{{p.key}}" {{checked p.optional}}></td>
+        </tr>
+        {{/each}}
+      </tbody>
+      <tfoot><tr><th>PMV levels (added to points)</th><td class="derived">{{system.pmvSpent}}</td><td colspan="4"></td></tr></tfoot>
+    </table>
+  </div>
+  {{/if}}
+  <h3 class="panel-heading">Progression</h3>
+  {{#if canEditProgression}}
+  <div class="panel progression-row">
+    <label>Progression <select name="system.progression.type">{{selectOptions progressionChoices selected=source.progression.type}}</select></label>
+    {{#if usesOffset}}
+    <label>{{offsetLabel}} <input type="number" name="system.progression.offset" value="{{source.progression.offset}}" min="0"></label>
+    <span class="progression-value" title="At level {{source.level}}">= <strong>{{progressionValue}}</strong></span>
+    {{/if}}
+    <label title="The highest level it can reach, bought or raised by Damage Conversion / Power Flux. Blank: the game dice, as a warning only (higher needs the GM's permission). A chart progression stops at the chart's end.">Maximum level <input type="number" name="system.maxLevel" value="{{source.maxLevel}}" min="1" placeholder="Game dice"></label>
+  </div>
+  <div class="panel">
+    <textarea name="system.progression.description" rows="6" placeholder="{{#if isDescriptive}}Describe how this attribute grows with level{{else}}What the value measures (e.g. top speed, time to reincarnate){{/if}}">{{source.progression.description}}</textarea>
+  </div>
+  {{else}}
+  <div class="panel progression-row" title="Only the GM can change the progression">
+    <span>{{progressionLabel}}{{#if usesOffset}} ({{offsetLabel}} {{source.progression.offset}}){{/if}}</span>
+    {{#if usesOffset}}<span class="progression-value" title="At level {{source.level}}">= <strong>{{progressionValue}}</strong></span>{{/if}}
+  </div>
+  {{#if source.progression.description}}<div class="panel"><p class="progression-description">{{source.progression.description}}</p></div>{{/if}}
+  {{/if}}
+</section>

@@ -1,0 +1,22 @@
+<section class="tab {{tab.cssClass}}" data-group="primary" data-tab="effects">
+  <div class="panel effects">
+    <table class="tristat-table">
+      <thead><tr><th>Adds to</th><th>Formula</th><th>Now</th><th></th></tr></thead>
+      <tbody>
+        {{#each effectRows as |e|}}
+        <tr data-index="{{e.index}}"{{#if e.dim}} class="inactive" title="The world doesn't use Energy: ignored"{{/if}}>
+          <td><select name="system.effects.{{e.index}}.target">{{selectOptions @root.effectTargetChoices selected=e.target}}</select></td>
+          <td class="formula-cell">{{#if e.isSwitch}}<span class="hint">nothing to set</span>{{else if e.isFeature}}<select name="system.effects.{{e.index}}.feature">{{selectOptions @root.featureChoices selected=e.feature}}</select>{{else}}{{#if e.isEnergy}}<select name="system.effects.{{e.index}}.per">{{selectOptions @root.effectPerChoices selected=e.per}}</select> {{/if}}{{#if e.isSkillKey}}<select name="system.effects.{{e.index}}.key">{{selectOptions @root.skillKeyChoices selected=e.key}}</select> {{/if}}{{#if e.isSizeKey}}<select name="system.effects.{{e.index}}.key">{{selectOptions @root.sizeKeyChoices selected=e.key}}</select> {{/if}}{{#if e.isAttributeKey}}<input type="text" class="effect-key" name="system.effects.{{e.index}}.key" value="{{e.key}}" placeholder="attribute, e.g. Armour" title="The attribute's rulebook name (or its name when that's blank)"> {{/if}}<input type="text" name="system.effects.{{e.index}}.formula" value="{{e.formula}}" title="{{e.formulaHint}}"{{#if e.isMindCombat}} placeholder="level needed (0 = any)"{{/if}}{{#if e.error}} class="invalid"{{/if}}>{{/if}}</td>
+          <td class="derived"{{#unless e.usable}} title="{{#if e.error}}The formula can't be worked out: check its spelling and references.{{else}}This attribute's progression isn't a number, so this effect adds nothing.{{/if}}"{{/unless}}>{{#if e.usable}}{{e.now}}{{else}}—{{/if}}</td>
+          <td><a class="control" data-action="deleteEffect" title="Remove effect"><i class="fa-solid fa-trash"></i></a></td>
+        </tr>
+        {{/each}}
+        {{#each burnsRows as |b|}}
+        <tr class="read-only{{#if b.dim}} inactive{{/if}}"{{#if b.dim}} title="The world doesn't use Energy: ignored"{{/if}}><td>Energy cost</td><td>from {{b.label}}</td><td class="derived">{{b.text}}</td><td></td></tr>
+        {{/each}}
+      </tbody>
+    </table>
+    <button type="button" class="add" data-action="addEffect"><i class="fa-solid fa-plus"></i> Add effect</button>
+    {{#if mindCombatButton}}<button type="button" data-action="createMindCombat" title="Add (or refresh) this attribute's row in the Mind Combat section of the Equipment tab"><i class="fa-solid fa-brain"></i> Create mind combat</button>{{/if}}
+  </div>
+</section>

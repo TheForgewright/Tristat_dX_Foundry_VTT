@@ -1,0 +1,53 @@
+<div class="standard-form round-start-body">
+  {{#if showInitiative}}
+  <table class="tristat-table round-initiative">
+    <thead><tr><th colspan="2">Initiative</th><th>Rolls</th><th>Last round</th></tr></thead>
+    <tbody>
+      {{#each actors as |a|}}
+      <tr><td class="img"><img src="{{a.img}}" alt=""></td><th>{{a.name}}</th><td>{{a.initiative.parts}}</td><td class="derived">{{a.initiative.last}}</td></tr>
+      {{/each}}
+    </tbody>
+  </table>
+  {{/if}}
+
+  {{#each actors as |a|}}
+  <section class="round-actor{{#if a.open}} open{{/if}}">
+    <h3><a data-action="toggleActor" data-actor="{{a.id}}"><i class="fa-solid fa-caret-{{#if a.open}}down{{else}}right{{/if}}"></i> {{a.name}}</a>{{#if a.energyText}} <span class="energy">{{a.energyText}}</span>{{/if}}</h3>
+    {{#if a.open}}
+    <div class="round-decisions">
+      {{#each a.preparing as |p|}}
+      <label class="decision"><input type="checkbox" data-actor="{{a.id}}" data-kind="continued" data-id="{{p.id}}" {{checked p.on}}> Continue: {{p.text}}</label>
+      {{/each}}
+      {{#each a.fields as |f|}}
+      <label class="decision{{#if f.short}} short{{/if}}"{{#if f.short}} title="Not enough Energy for this round"{{/if}}><input type="checkbox" data-actor="{{a.id}}" data-kind="fields" data-id="{{f.id}}" {{checked f.on}}{{#unless f.canUp}} disabled{{/unless}}{{#if f.short}} disabled{{/if}}> {{f.name}} up <span class="detail">({{f.current}}/{{f.max}} levels, {{#if f.shieldOnly}}blocks{{else}}stops{{/if}} {{f.rating}}{{#if f.regains}}; down, regains a level{{/if}}{{#if f.costText}}; costs {{f.costText}}{{/if}})</span></label>
+      {{/each}}
+      {{#each a.energy as |e|}}
+      <label class="decision{{#if e.short}} short{{/if}}"{{#if e.short}} title="Not enough Energy for this round"{{/if}}><input type="checkbox" data-actor="{{a.id}}" data-kind="energy" data-id="{{e.id}}" {{checked e.on}}{{#if e.short}} disabled{{/if}}> {{e.name}} active this round <span class="detail">({{e.text}}{{#if e.charge}}: −{{e.charge}} now{{/if}})</span></label>
+      {{/each}}
+      {{#each a.size as |z|}}
+      <label class="decision">{{z.name}} level in use <input type="number" name="a.{{a.id}}.size.{{z.id}}" value="{{z.value}}" min="0" max="{{z.max}}"> / {{z.max}}</label>
+      {{/each}}
+      {{#each a.phase as |z|}}
+      <label class="decision"><input type="checkbox" data-actor="{{a.id}}" data-kind="phase" data-id="{{z.id}}" {{checked z.on}}> {{z.name}} {{z.level}} on (insubstantial) <span class="detail">(unticked: solid)</span></label>
+      {{/each}}
+      {{#each a.exposed as |z|}}
+      <label class="decision"><input type="checkbox" data-actor="{{a.id}}" data-kind="exposed" data-id="{{z.id}}" {{checked z.on}}> Exposed to {{z.name}} <span class="detail">({{z.text}})</span></label>
+      {{/each}}
+      {{#each a.using as |u|}}
+      <label class="decision"><input type="checkbox" data-actor="{{a.id}}" data-kind="using" data-id="{{u.id}}" {{checked u.on}}> Using {{u.name}} this round <span class="detail">(initiative −{{u.penalty}})</span></label>
+      {{/each}}
+      <label class="decision"><input type="checkbox" data-actor="{{a.id}}" data-kind="delay" {{checked a.delay}}> Delay <span class="detail">(out of the order this round until you take your turn)</span></label>
+      {{#each a.concentrating as |c|}}
+      <p class="decision">Concentrating on {{c.name}} <button type="button" class="inline" data-action="stopConcentrating" data-actor="{{a.id}}" data-id="{{c.id}}">Stop</button></p>
+      {{/each}}
+      {{#if a.reminders.length}}<ul class="reminders">{{#each a.reminders as |r|}}<li>{{r}}</li>{{/each}}</ul>{{/if}}
+      <p class="track"><a data-action="track" data-actor="{{a.id}}"><i class="fa-solid fa-hourglass-start"></i> Start concentrating…</a></p>
+    </div>
+    {{/if}}
+  </section>
+  {{/each}}
+
+  <footer class="form-footer">
+    <button type="button" data-action="ready"><i class="fa-solid fa-check"></i> Ready</button>
+  </footer>
+</div>

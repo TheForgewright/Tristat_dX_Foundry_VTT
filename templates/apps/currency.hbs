@@ -1,0 +1,16 @@
+<div class="standard-form">
+  <p class="hint">House rule, not in the book. Characters keep an amount of each unit on their Weapons tab, under Equipment. The image is the unit's symbol (optional).</p>
+  <label class="toggle-inline"><span><input type="checkbox" name="enabled" {{checked enabled}}> Use currency</span></label>
+  <table class="tristat-table currency-units">
+    <thead><tr><th>Symbol</th><th>Unit</th><th></th></tr></thead>
+    <tbody>
+      {{#each units as |u|}}<tr data-index="{{u.index}}">
+        <td class="currency-symbol"><input type="hidden" name="units.{{u.index}}.id" value="{{u.id}}">{{#if u.img}}<img src="{{u.img}}" alt="" width="24" height="24">{{/if}}<file-picker name="units.{{u.index}}.img" type="image" value="{{u.img}}"></file-picker></td>
+        <td><input type="text" name="units.{{u.index}}.name" value="{{u.name}}" placeholder="e.g. Gold"></td>
+        <td class="controls"><a class="control" data-action="removeUnit" title="Remove"><i class="fa-solid fa-trash"></i></a></td>
+      </tr>{{else}}<tr><td colspan="3" class="hint">No units yet.</td></tr>{{/each}}
+    </tbody>
+  </table>
+  <p><button type="button" data-action="addUnit"><i class="fa-solid fa-plus"></i> Add a unit</button></p>
+  <footer class="form-footer"><button type="submit"><i class="fa-solid fa-floppy-disk"></i> Save</button></footer>
+</div>

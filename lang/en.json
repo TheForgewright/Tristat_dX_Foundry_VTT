@@ -1,0 +1,115 @@
+{
+  "TYPES": {
+    "Actor": {
+      "character": "Character",
+      "vehicle": "Vehicle"
+    },
+    "Item": {
+      "attribute": "Attribute",
+      "defect": "Defect",
+      "weapon": "Weapon",
+      "gear": "Gear",
+      "armor": "Armour",
+      "attackOption": "Special Attack Option"
+    }
+  },
+  "TRISTAT": {
+    "Settings": {
+      "dieSize": {
+        "name": "Game dice",
+        "hint": "The die rolled in pairs for all checks. It also sets the highest stat value and skill rank: 2d4 = 8 / 2, 2d6 = 12 / 3, 2d8 = 16 / 4, 2d10 = 20 / 5, 2d12 = 24 / 6, 2d20 = 40 / 10."
+      },
+      "energyForAll": {
+        "name": "Energy Points for every character",
+        "hint": "On: every character has Energy Points (book p. 57). Off: each character can switch them on from its Stats tab, for example to take Burns Energy or Uses Energy."
+      },
+      "startingCharacterPoints": {
+        "name": "Starting Character Points",
+        "hint": "What new characters start with. 0 = from the game dice, the low end of Table 2-1: d4 25, d6 50, d8 75, d10 125, d12 200, d20 300. Existing characters keep theirs."
+      },
+      "startingSkillPoints": {
+        "name": "Starting Skill Points",
+        "hint": "What new characters start with. 0 = from the game dice (Table 4-1): d4 10, d6 20, d8 30, d10 40, d12 50, d20 60."
+      },
+      "variableStatCosts": {
+        "name": "Variable Stat Costs",
+        "hint": "Optional rule (book p. 8, Table 2-2): each Stat value costs 1 to 5 Character Points depending on how high it is for the game dice, instead of a flat 2. Only the points spent on Stats change."
+      },
+      "skillCostPreset": {
+        "name": "Skill cost genre",
+        "hint": "Skill Point costs per rank from the book's Table 4-3 (pp. 42-44) for the chosen genre, setting or theme. A dash in the table means the Skill isn't available there. Custom uses your own costs: set them with the Skill costs button above."
+      },
+      "fixedDamage": {
+        "name": "Fixed damage",
+        "hint": "Optional rule (book p. 69): every hit does the attack's maximum damage plus ACV. No damage roll. Critical hits still double, and extra targets still drop two ranks."
+      },
+      "pointsAlert": {
+        "name": "Character check: unspent points",
+        "hint": "How unspent Character Points and Skill Points count toward the character check icon on the sheet. They're always listed. Dismissing is per player and lasts until the points are spent or the total changes. Overspent points always count."
+      },
+      "damageTypeMode": {
+        "name": "Damage types",
+        "hint": "Weapons can be tagged with what kind of damage they do (fire, silver…). Achilles Heel, Damage Absorption and Damage Conversion read the tags when a hit is applied. Typed freely: any words. From the list: only the types listed below."
+      },
+      "damageTypeList": {
+        "name": "Damage type list",
+        "hint": "The damage types offered when Damage types is set to the list, separated by commas. falling and collision (from Deal Damage) are always on it."
+      },
+      "marginDefence": {
+        "name": "Margin-based defence",
+        "hint": "Optional rule (book p. 69): a successful defence avoids the attack only if its margin of success is at least the attack's. A smaller margin takes half damage (rounded down)."
+      },
+      "healthPerHour": {
+        "name": "Health recovers per hour",
+        "hint": "Optional (book p. 71): characters get their Body Stat in Health back for each hour of rest instead of each day. Suits less realistic campaigns."
+      },
+      "pushingAttributes": {
+        "name": "Pushing Attributes",
+        "hint": "Optional rule (book p. 72). Adds a Pushed box beside each attribute on the character sheet to track Character Points put toward it. They count against the character's points, and once they reach the attribute's cost per level they become a level."
+      },
+      "backlashEachRound": {
+        "name": "Backlash check each round while on (homebrew)",
+        "hint": "House rule, not in the book (Backlash only goes off when a check to use the attribute fails). With this on, once everyone's round-start window is in, each character with Backlash rolls a fresh use check for every linked attribute that's on (Active, Up, Insubstantial, Transformed, a level in use), and a bad enough failure applies its effects."
+      },
+      "naturalShockStun": {
+        "name": "Natural Shock failure stuns 1 round (homebrew)",
+        "hint": "House rule, not in the book. A natural maximum always fails a Shock check, even at or under Soul, but the book's stun (the roll minus Soul) comes to 0 rounds. With this on, it stuns for 1 round."
+      },
+      "weaponHitPoints": {
+        "name": "Weapon hit point default (homebrew)",
+        "hint": "House rule, not in the book. A weapon dropped on a character with no Armour and no HP set gets Armour equal to its damage value (its maximum damage, before ACV and bonuses) and HP of 5 × that Armour. The weapons table also shows Armour and HP."
+      },
+      "effectsByDamage": {
+        "name": "Effects based on damage inflicted",
+        "hint": "Optional rule (book p. 33): Drain, Area Effect, Spreading, Flare, Irritant, Incapacitating and Tangle scale by 1 per 10 damage the attack inflicts after the damage roll (or would have, with No Damage), instead of by Special Attack level."
+      },
+      "woundPenalties": {
+        "name": "Wound penalties",
+        "hint": "Optional rule (book p. 69): all Stat, Skill and combat checks take −2 at 75% health or less, −4 at 50%, −6 at 25%. A second wind removes the penalty until health falls to the next step."
+      },
+      "shockRule": {
+        "name": "Shock",
+        "hint": "Optional rule (book p. 70): characters have a Shock Value; damage over it calls for a Soul check, and failing stuns. Off: Shock is hidden and damage cards have no Shock check button."
+      },
+      "criticalInjuries": {
+        "name": "Critical injuries",
+        "hint": "Optional rule (book p. 70), used with Shock: damage over Shock from an attack that breaks the skin is a critical injury. Each untreated one costs 1 Health at the start of the character's turn in combat."
+      },
+      "knockbackRule": {
+        "name": "Knockback",
+        "hint": "Optional rule (book p. 70): unarmed attacks and attacks with the Knockback ability show the knockback distance on their damage cards."
+      },
+      "secondsPerRound": {
+        "name": "Seconds per round",
+        "hint": "How long a combat round is (the book says about 1-10 seconds). Used to charge Energy costs per second, minute, hour or day each round, and to count Activation Time in rounds."
+      },
+      "initiativeOncePerCombat": {
+        "name": "Initiative: roll once per combat",
+        "hint": "Book option (p. 61): initiative is rolled in the first round only and kept. The round-start window then only opens when there's a decision to make."
+      }
+    },
+    "Warn": {
+      "clamped": "With this world's dice, stats go up to {stat} and skill ranks up to {skill}. Lowered: {fields}."
+    }
+  }
+}

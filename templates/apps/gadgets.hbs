@@ -1,0 +1,16 @@
+<div class="standard-form">
+  {{#if status}}<p class="gadget-status{{#if over}} over{{/if}}">Now: {{status}}</p>{{/if}}
+  <p class="hint">Slots: how many Gadgets it counts as (0: not a Gadget). An expensive item can count as two or more (book p. 21). A vehicle makes or links a vehicle sheet; with 0 slots it doesn't count itself. Gadgets attached to an item are set on its own sheet.</p>
+  {{#if rows.length}}
+  <table class="tristat-table gadget-rows">
+    <thead><tr><th>Equipment</th><th>Kind</th><th>Slots</th><th>Is a vehicle</th></tr></thead>
+    <tbody>{{#each rows as |r|}}<tr{{#if r.locked}} class="locked" title="Made from a Special Attack: the GM decides whether it counts as a Gadget. You can attach gadgets on its own sheet."{{/if}}>
+      <th>{{r.name}}{{#if r.attached}} <span class="hint" title="Gadgets attached to it, set on its own sheet">+{{r.attached}} attached</span>{{/if}}</th>
+      <td><select name="row.{{r.id}}.kind"{{#if r.locked}} disabled{{/if}}>{{selectOptions @root.kinds selected=r.kind}}</select></td>
+      <td><input type="number" name="row.{{r.id}}.slots" value="{{r.slots}}" min="0" step="1"{{#if r.locked}} disabled{{/if}}></td>
+      <td>{{#if r.canBeVehicle}}<input type="checkbox" name="row.{{r.id}}.vehicle" {{checked r.vehicle}}{{#if r.locked}} disabled{{/if}}>{{/if}}</td>
+    </tr>{{/each}}</tbody>
+  </table>
+  {{else}}<p class="hint">No weapons, armour or gear on this character yet.</p>{{/if}}
+  <footer class="form-footer"><button type="submit"><i class="fa-solid fa-floppy-disk"></i> Save</button></footer>
+</div>

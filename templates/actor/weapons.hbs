@@ -1,0 +1,144 @@
+<section class="tab {{tab.cssClass}}" data-group="primary" data-tab="weapons">
+  <div class="panel">
+    <p class="hint">Pick the skill each weapon rolls with, then click the dice to attack.</p>
+    <table class="tristat-table items weapons">
+      <thead><tr><th></th><th colspan="2">Weapon</th><th>Skill</th><th>Total</th><th>Damage</th>{{#if weaponDurability}}<th>Armour</th><th>HP</th>{{/if}}<th>Abilities / disabilities</th><th></th></tr></thead>
+      <tbody>
+        {{#each weapons as |w|}}
+        <tr data-item-id="{{w.id}}">
+          <td><a class="control roll" data-action="rollWeapon" title="Attack with {{w.name}}"><i class="fa-solid fa-dice"></i></a></td>
+          <td class="img"><img src="{{w.img}}" alt=""></td>
+          <th><a data-action="editItem">{{w.name}}</a></th>
+          <td><select data-item-field="system.skill">{{selectOptions w.skillChoices selected=w.skill}}</select></td>
+          <td class="derived{{#if w.targetNote}} has-breakdown{{/if}}"{{#if w.targetNote}} title="{{w.targetNote}}"{{/if}}>{{#if w.hasSkill}}{{w.target}}{{else}}—{{/if}}</td>
+          <td>{{#if w.linked}}<span class="derived" title="From {{w.linked.name}}{{#if w.linked.text}}: {{w.linked.text}}{{/if}}. Change it on the attack.">{{w.linked.total}}</span>{{else}}<input type="number" data-item-field="system.damage" value="{{w.damage}}"{{#if w.damageNote}} title="{{w.damageNote}}"{{/if}}>{{/if}}</td>
+          {{#if @root.weaponDurability}}<td><input type="number" data-item-field="system.armor" value="{{w.armor}}" min="0"></td>
+          <td><a class="derived parts-toggle" data-action="toggleParts" data-parts="hp-{{w.id}}" title="Current HP ({{w.hp.value}} of {{w.hp.max}}). Click to edit">{{w.hp.value}}</a></td>{{/if}}
+          <td class="flaws">{{w.options}}{{#if w.shotsMax}} <span class="shots" title="Attacks left before reloading (Limited Shots)"><input type="number" data-item-field="system.shots" value="{{w.shots}}" min="0" max="{{w.shotsMax}}"> / {{w.shotsMax}} shots</span>{{/if}}</td>
+          <td class="controls">
+            {{#if w.repair}}<a class="control" data-action="repairItem" title="Repair: HP {{w.hp.value}} of {{w.hp.max}}"><i class="fa-solid fa-hammer"></i></a>{{/if}}
+            <a class="control" data-action="editItem" title="Edit"><i class="fa-solid fa-pen-to-square"></i></a>
+            <a class="control" data-action="deleteItem" title="Delete"><i class="fa-solid fa-trash"></i></a>
+          </td>
+        </tr>
+        {{#if @root.weaponDurability}}<tr class="parts-row{{#if w.hpOpen}} open{{/if}}" data-parts="hp-{{w.id}}" data-item-id="{{w.id}}">
+          <td colspan="10"><div class="parts">
+            <label>Current HP <input type="number" data-item-field="system.hp.value" value="{{w.hp.value}}" min="0"></label>
+            <span class="plus">/</span>
+            <label>Max HP <input type="number" data-item-field="system.hp.max" value="{{w.hp.max}}" min="0"></label>
+          </div></td>
+        </tr>{{/if}}
+        {{else}}
+        <tr><td colspan="10" class="empty">No weapons.</td></tr>
+        {{/each}}
+      </tbody>
+    </table>
+    <button type="button" class="add" data-action="createItem" data-type="weapon"><i class="fa-solid fa-plus"></i> Add weapon</button>
+    <button type="button" class="add" data-action="throwObject" title="Throw something heavy (p. 64): from the inventory or nearby"><i class="fa-solid fa-hand-back-fist"></i> Throw an object</button>
+  </div>
+
+  {{#if mindCombat.show}}
+  <div class="panel mind-combat">
+    <h3>Mind Combat</h3>
+    <table class="tristat-table items">
+      <thead><tr><th></th><th colspan="2">Attribute</th><th title="Average of Mind and Soul (rounded down)">Attack</th><th>Damage</th><th title="Average of Mind and Soul −2, plus Mind Shield">Defence</th><th>Mind Armour</th><th></th></tr></thead>
+      <tbody>
+        {{#each mindCombat.rows as |r|}}
+        <tr data-item-id="{{r.id}}"{{#unless r.ok}} class="inactive" title="{{#if r.lost}}No longer enables mind combat{{else}}Needs level {{r.needed}} (it's {{r.level}}){{/if}}"{{/unless}}>
+          <td>{{#if r.ok}}<a class="control roll" data-action="mindAttack" title="Mind attack: a targeted token, or someone already in mind combat"><i class="fa-solid fa-brain"></i></a>{{/if}}</td>
+          <td class="img"><img src="{{r.img}}" alt=""></td>
+          <th><a data-action="editItem">{{r.name}}</a></th>
+          <td class="derived">{{r.attack}}</td>
+          <td class="derived">{{r.damage}}</td>
+          <td class="derived">{{@root.mindCombat.defence}}</td>
+          <td class="derived">{{@root.mindCombat.armour}}</td>
+          <td class="controls"><a class="control" data-action="removeMindCombat" title="Remove from this list"><i class="fa-solid fa-trash"></i></a></td>
+        </tr>
+        {{/each}}
+        {{#each mindCombat.contacts as |c|}}
+        <tr class="mind-contact"><td colspan="7">In mind combat {{c.id}} with {{c.otherName}}{{#if c.initiator}} (made contact){{/if}}</td>
+          <td class="controls">{{#if c.initiator}}<a class="control" data-action="mindWithdraw" data-contact="{{c.id}}" title="Withdraw: end the contact"><i class="fa-solid fa-person-walking-arrow-right"></i></a>{{else}}<a class="control" data-action="mindBreak" data-contact="{{c.id}}" title="Break contact: give up the round for a Mind check at −4"><i class="fa-solid fa-link-slash"></i></a>{{/if}}</td></tr>
+        {{/each}}
+      </tbody>
+    </table>
+  </div>
+  {{/if}}
+
+  <div class="panel">
+    <h3>Armour and Shields</h3>
+    <table class="tristat-table items armour">
+      <thead><tr><th title="Worn / ready">Worn</th><th colspan="2">Item</th><th>Kind</th><th>Armour</th><th>Penalties</th><th>HP</th><th></th></tr></thead>
+      <tbody>
+        {{#each armour as |a|}}
+        <tr data-item-id="{{a.id}}">
+          <td><input type="checkbox" data-item-field="system.equipped" {{checked a.equipped}}></td>
+          <td class="img"><img src="{{a.img}}" alt=""></td>
+          <th><a data-action="editItem">{{a.name}}</a></th>
+          <td><select data-item-field="system.kind">{{selectOptions @root.armorKindChoices selected=a.kind}}</select></td>
+          <td><input type="number" data-item-field="system.value" value="{{a.value}}" min="0"></td>
+          <td><input type="text" data-item-field="system.penalty" value="{{a.penalty}}"></td>
+          <td><a class="derived parts-toggle" data-action="toggleParts" data-parts="hp-{{a.id}}" title="Current HP ({{a.hp.value}} of {{a.hp.max}}). Click to edit">{{a.hp.value}}</a></td>
+          <td class="controls">
+            {{#if a.repair}}<a class="control" data-action="repairItem" title="Repair: HP {{a.hp.value}} of {{a.hp.max}}"><i class="fa-solid fa-hammer"></i></a>{{/if}}
+            <a class="control" data-action="editItem" title="Edit"><i class="fa-solid fa-pen-to-square"></i></a>
+            <a class="control" data-action="deleteItem" title="Delete"><i class="fa-solid fa-trash"></i></a>
+          </td>
+        </tr>
+        <tr class="parts-row{{#if a.hpOpen}} open{{/if}}" data-parts="hp-{{a.id}}" data-item-id="{{a.id}}">
+          <td colspan="8"><div class="parts">
+            <label>Current HP <input type="number" data-item-field="system.hp.value" value="{{a.hp.value}}" min="0"></label>
+            <span class="plus">/</span>
+            <label>Max HP <input type="number" data-item-field="system.hp.max" value="{{a.hp.max}}" min="0"></label>
+          </div></td>
+        </tr>
+        {{else}}
+        <tr><td colspan="8" class="empty">No armour or shields.</td></tr>
+        {{/each}}
+      </tbody>
+    </table>
+    <button type="button" class="add" data-action="createItem" data-type="armor"><i class="fa-solid fa-plus"></i> Add armour or shield</button>
+  </div>
+
+  <div class="equipment-block">
+  <h3>Equipment</h3>
+  <p class="hint">Everything else the character has.</p>
+  {{#if purse}}<div class="purse" title="Money (house rule): what the character holds of each unit">{{#each purse as |u|}}<label class="purse-unit">{{#if u.img}}<img src="{{u.img}}" alt="{{u.label}}" title="{{u.label}}" width="20" height="20">{{else}}<span class="part-label">{{u.label}}</span>{{/if}} <input type="number" name="system.currency.{{u.id}}" value="{{u.amount}}" min="0" step="any" aria-label="{{u.label}}"></label>{{/each}}</div>{{/if}}
+  {{#if wealthNote}}<p class="hint wealth-note" title="{{wealthNote.title}}">{{wealthNote.name}}: {{wealthNote.text}}</p>{{/if}}
+
+  {{#each equipment.sections as |g|}}
+  <div class="panel group" data-group-id="{{g.id}}">
+    <div class="group-header">
+      {{#if g.isGroup}}
+        <input type="text" name="{{g.path}}.name" value="{{g.name}}" placeholder="Group name">
+      {{else}}
+        <span class="group-name">{{g.name}}</span>
+      {{/if}}
+      <a class="control" data-action="createItem" data-type="gear" data-group="{{g.id}}" title="Add gear"><i class="fa-solid fa-plus"></i></a>
+      {{#if g.isGroup}}<a class="control" data-action="deleteGroup" data-kind="gear" title="Delete group (gear becomes ungrouped)"><i class="fa-solid fa-trash"></i></a>{{/if}}
+    </div>
+    {{#if g.items.length}}
+    <table class="tristat-table items">
+      <thead><tr><th colspan="2">Item</th><th>Group</th><th></th></tr></thead>
+      <tbody>
+        {{#each g.items as |i|}}
+        <tr data-item-id="{{i.id}}">
+          <td class="img"><img src="{{i.img}}" alt=""></td>
+          <th><input type="text" data-item-field="name" value="{{i.name}}">{{#if i.isVehicle}}<a class="vehicle-link" data-action="openVehicle" title="{{#if i.vehicle}}Open {{i.vehicle}}{{else}}Its vehicle isn't made yet (a GM must be online): click to make it{{/if}}"><i class="fa-solid fa-car"></i>{{#if i.vehicle}} {{i.vehicle}}{{else}} make the vehicle{{/if}}</a>{{/if}}</th>
+          <td><select data-item-field="system.group">{{selectOptions @root.equipment.groupChoices selected=i.group}}</select></td>
+          <td class="controls">
+            {{#if i.usable}}<a class="control roll" data-action="useGear" title="Use it on your target (or yourself){{#if i.consumable}}: {{i.quantity}} left{{/if}}"><i class="fa-solid fa-flask"></i>{{#if i.consumable}} {{i.quantity}}{{/if}}</a>{{/if}}
+            {{#if i.repair}}<a class="control" data-action="repairItem" title="Repair: HP {{i.hp.value}} of {{i.hp.max}}"><i class="fa-solid fa-hammer"></i></a>{{/if}}
+            <a class="control" data-action="editItem" title="Edit"><i class="fa-solid fa-pen-to-square"></i></a>
+            <a class="control" data-action="deleteItem" title="Delete"><i class="fa-solid fa-trash"></i></a>
+          </td>
+        </tr>
+        {{/each}}
+      </tbody>
+    </table>
+    {{else}}<p class="empty">No gear.</p>{{/if}}
+  </div>
+  {{/each}}
+
+  <button type="button" class="add" data-action="addGroup" data-kind="gear"><i class="fa-solid fa-folder-plus"></i> Add gear group</button>
+  </div>
+</section>

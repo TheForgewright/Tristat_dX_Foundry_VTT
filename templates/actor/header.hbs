@@ -1,0 +1,101 @@
+<header class="tristat-header">
+  <img class="portrait" src="{{actor.img}}" alt="{{actor.name}}" data-action="editImage" data-edit="img" title="Change portrait">
+  <div class="header-main">
+    <div class="name-row">
+      <input class="actor-name" type="text" name="name" value="{{actor.name}}" placeholder="Name">
+      {{#if audit}}<a class="control audit-toggle{{#if audit.count}} flagged{{/if}}" data-action="toggleParts" data-parts="audit" title="Character check: {{#if audit.count}}{{audit.count}} thing{{#unless audit.single}}s{{/unless}} to look at{{else}}nothing to look at{{/if}}. Click to show"><i class="fa-solid fa-clipboard-check"></i>{{#if audit.count}} {{audit.count}}{{/if}}</a>{{/if}}
+    </div>
+    {{#if audit}}
+    <ul class="parts header-parts audit-parts{{#if openParts.audit}} open{{/if}}" data-parts="audit">
+      {{#each audit.lines as |l|}}
+      <li{{#if l.muted}} class="muted"{{/if}}>{{#if l.canDismiss}}<a class="audit-dismiss" data-action="auditDismiss" data-audit-id="{{l.id}}" title="{{#if l.muted}}Count this on the icon again{{else}}Stop counting this on the icon until the points change{{/if}}"><i class="fa-solid {{#if l.muted}}fa-bell-slash{{else}}fa-bell{{/if}}"></i></a> {{/if}}{{#if l.itemId}}<a data-action="editItem" data-item-id="{{l.itemId}}">{{l.text}}</a>{{else if l.nestedPath}}<a data-action="editNested" data-nested-path="{{l.nestedPath}}">{{l.text}}</a>{{else if l.tab}}<a data-action="tab" data-group="primary" data-tab="{{l.tab}}">{{l.text}}</a>{{else}}{{l.text}}{{/if}}{{#if l.gm}} <span class="hint">(GM only)</span>{{/if}}</li>
+      {{else}}
+      <li>Nothing to look at.</li>
+      {{/each}}
+    </ul>
+    {{/if}}
+    <div class="header-stats">
+      <div class="stat-box health">
+        <span class="label">Health</span>
+        <span class="pair"><a class="derived parts-toggle" data-action="toggleParts" data-parts="health" title="Current Health. Click to show and edit what it's made of">{{source.health.value}}{{#if source.health.above}} <span class="boost" title="Health above maximum">+{{source.health.above}}</span>{{/if}}</a> / <span class="derived has-breakdown{{#if system.wound.penalty}} wounded{{/if}}" title="{{system.breakdown.health}}">{{system.health.max}}</span></span>
+        <a class="control rest" data-action="openRecovery" title="Rest and recover: Health, Energy and Drain over time (book p. 71)"><i class="fa-solid fa-bed"></i></a>
+        {{#if showSecondWind}}<span class="hint second-wind" title="Second wind (book p. 69): once per fight, after a Stat check against your highest Stat. Removes the wound penalty until health drops to the next step."><input type="checkbox" data-action="toggleSecondWind" {{checked source.secondWind}}> Second wind</span>{{/if}}
+      </div>
+      {{#if system.energy.active}}
+      <label class="stat-box energy">
+        <span class="label">Energy</span>
+        <span class="pair"><input type="number" name="system.energy.value" value="{{source.energy.value}}"> / <span class="derived has-breakdown" title="{{system.breakdown.energy}}">{{system.energy.max}}</span></span>
+      </label>
+      {{/if}}
+      <div class="stat-box">
+        <span class="label">Armour</span>
+        <a class="derived parts-toggle has-breakdown" data-action="toggleParts" data-parts="armour" title="{{system.breakdown.armour}}&#10;Click to show the parts">{{system.armour}}</a>
+      </div>
+      {{#if fieldPill}}
+      <div class="stat-box field-pill" title="{{fieldPill.title}}">
+        <span class="label">{{fieldPill.label}}</span>
+        <span class="derived">{{fieldPill.text}}</span>
+      </div>
+      {{/if}}
+      {{#if source.defencesTaken}}
+      <label class="stat-box" title="Defences made this round (book p. 67). The next one takes {{nextDefencePenalty}}. Back to 0 at the top of the round.">
+        <span class="label">Defences</span>
+        <input type="number" name="system.defencesTaken" value="{{source.defencesTaken}}" min="0">
+      </label>
+      {{/if}}
+      {{#if healthState}}<p class="health-state {{healthState.key}}" role="status"><i class="fa-solid {{#if (eq healthState.key "zero")}}fa-triangle-exclamation{{else if (eq healthState.key "mortal")}}fa-skull{{else}}fa-bed{{/if}}"></i> <strong>{{healthState.label}}.</strong> {{healthState.text}}</p>{{/if}}
+      {{#if energyState}}<p class="health-state unconscious" role="status"><i class="fa-solid fa-battery-empty"></i> <strong>{{energyState.label}}.</strong> {{energyState.text}}</p>{{/if}}
+    {{#if showCritical}}
+      <div class="stat-box stunned" title="Critical injuries (book p. 70). Untreated: 1 Health a round (taken at the start of this character's turn in combat) until first aid. Treated: 1 Health every 10 minutes until surgery.">
+        <span class="label">Injuries</span>
+        <a class="derived parts-toggle" data-action="toggleParts" data-parts="critical">{{source.criticalInjuries.untreated}} + {{source.criticalInjuries.treated}}</a>
+      </div>
+      {{/if}}
+      {{#if source.stunned}}
+      <label class="stat-box stunned" title="Rounds left stunned (book p. 70). Counts down at the start of this character's turn in combat.">
+        <span class="label">Stunned</span>
+        <input type="number" name="system.stunned" value="{{source.stunned}}" min="0">
+      </label>
+      {{/if}}
+      <label class="stat-box">
+        <span class="label">Initiative mod</span>
+        <span class="pair"><input type="number" name="system.initiativeMod" value="{{source.initiativeMod}}" min="0">
+        <a class="control roll has-breakdown" data-action="rollInitiative" title="{{system.breakdown.initiative}}"><i class="fa-solid fa-dice"></i></a></span>
+      </label>
+      <label class="stat-box speed" title="Movement per round (book p. 66, Table 8-2): jog up to Body × 4 metres (no penalty), run Body × 5 (−2), sprint Body × 6 (−4). Running and sprinting penalties apply to attack checks and Block defences, not to Parry or Dodge. Swimming or crawling: Body × 1. With a movement attribute (Speed, Flight…): jog up to its maximum level −2, run at its maximum −1, sprint at its maximum.&#10;Flying (Flight) and in water (Water Speed): not from Body. The top speed in kph ÷ 6 × the pace, in metres a round (sprinting is its full speed). The button beside it switches between the ground, the air and water, showing only the ways the character has.&#10;Jumping (p. 66): about 2 m forward or 1 m up or back, doubled with a short run-up. With a running start, a successful Body check jumps a quarter of your current speed in kph, in metres; a failure falls short.">
+        <span class="label">Speed</span>
+        <span class="pair">{{#if system.moving.show}}<a class="control movement-toggle {{system.moving.mode}}" data-action="toggleMovement" title="{{system.moving.title}}" aria-label="{{system.moving.label}}">{{#if system.moving.wings}}<span class="wing-icon"></span>{{else}}<i class="{{system.moving.icon}}"></i>{{/if}}</a> {{/if}}<select name="system.speedMeters">{{selectOptions paceChoices selected=source.speedMeters}}</select> = <span class="derived has-breakdown" title="{{system.breakdown.speed}}">{{system.speed}} m</span></span>
+      </label>
+      <div class="stat-box dice" title="Set by the GM in the system settings">
+        <span class="label">Game dice</span>
+        <span class="derived">{{dieLabel}}</span>
+        <span class="hint">stat max {{limits.statMax}}, skill max {{limits.skillMax}}</span>
+      </div>
+    </div>
+    {{#if showCritical}}
+    <div class="parts header-parts{{#if openParts.critical}} open{{/if}}" data-parts="critical">
+      <label title="Lose 1 Health a round until first aid (Medical (Emergency Response), Mind/Body average)">Untreated <input type="number" name="system.criticalInjuries.untreated" value="{{source.criticalInjuries.untreated}}" min="0"></label>
+      <label title="After first aid: lose 1 Health every 10 minutes until surgery (Medical (Surgery))">Treated <input type="number" name="system.criticalInjuries.treated" value="{{source.criticalInjuries.treated}}" min="0"></label>
+    </div>
+    {{/if}}
+    <div class="parts header-parts health-parts{{#if openParts.health}} open{{/if}}" data-parts="health">
+      <label>Current Health <input type="number" name="system.health.value" value="{{source.health.value}}"></label>
+      <label title="Damage from No Healing attacks (p. 36): Healing and Regeneration can't restore it; rest and repairs can">No Healing <input type="number" name="system.health.noHealing" value="{{source.health.noHealing}}" min="0"></label>
+      <label title="Damage from Incurable attacks (p. 34): nothing heals it until its cure. Clear it here when cured">Incurable <input type="number" name="system.health.incurable" value="{{source.health.incurable}}" min="0"></label>
+      <label title="Health above maximum, e.g. from a Vampiric attack (p. 36). Damage takes it first">Above maximum <input type="number" name="system.health.above" value="{{source.health.above}}" min="0"></label>
+      <span class="part" title="Healing and Regeneration stop here; rest stops at maximum − Incurable"><span class="part-label">Heals to</span><span class="derived">{{system.health.healLimit}}</span></span>
+      <span class="parts-divider" aria-hidden="true"></span>
+      <label title="Health restored by the Healing attribute today; it can't pass the healer's daily amount, and a full day's rest is needed before more (p. 21). Recovery clears it after a day's rest">Healing received today <input type="number" name="system.health.healedToday" value="{{source.health.healedToday}}" min="0"></label>
+    </div>
+    <div class="parts header-parts{{#if openParts.armour}} open{{/if}}" data-parts="armour">
+      <label>Entered <input type="number" name="system.armor" value="{{source.armor}}" min="0" title="Natural armour or anything not listed elsewhere"></label>
+      <span class="plus">+</span>
+      <span class="part"><span class="part-label">Attributes</span><span class="derived" title="{{armourSources}}">{{armourFromAttributes}}</span></span>
+      <span class="plus">+</span>
+      <span class="part"><span class="part-label">Worn armour</span><span class="derived">{{system.equippedArmour}}</span></span>
+      <span class="plus">=</span>
+      <span class="part"><span class="part-label">Armour</span><span class="derived">{{system.armour}}</span></span>
+      {{#if system.shields.length}}<span class="part shields" title="Shields stop this much on a successful Block Defence (+2 to the defence); not added to Armour"><span class="part-label">Shield (Block)</span><span class="derived">{{#each system.shields as |sh|}}{{sh.value}}{{#unless @last}}, {{/unless}}{{/each}}</span></span>{{/if}}
+    </div>
+  </div>
+</header>

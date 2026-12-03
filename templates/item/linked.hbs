@@ -1,0 +1,31 @@
+<section class="tab {{tab.cssClass}}" data-group="primary" data-tab="linked">
+  <div class="panel">
+    <h3>{{kindLabel}}: budget</h3>
+    <table class="tristat-table">
+      <tbody>
+        <tr><th>Character Points{{#if budget.count}} (each){{/if}}</th><td class="derived">{{budget.characterPoints}}</td></tr>
+        {{#if budget.skillPoints}}<tr><th>Skill Points{{#if budget.count}} (each){{/if}}</th><td class="derived">{{budget.skillPoints}}</td></tr>{{/if}}
+        {{#if budget.count}}<tr class="total"><th>Lackeys at rank {{source.level}}</th><td class="derived">{{budget.count}}</td></tr>{{/if}}
+        {{#if isAgents}}<tr><th>Extra points spent (every 2 give each Agent +{{die}} Character Points)</th><td><input type="number" name="system.extraPoints" value="{{source.extraPoints}}" min="0" step="2"></td></tr>{{/if}}
+      </tbody>
+    </table>
+    <p class="hint">{{#if linkedName}}Linked character: <strong>{{linkedName}}</strong>.{{else}}No linked character yet. Create it from this attribute's row on the character's Attributes tab.{{/if}}</p>
+  </div>
+
+  <div class="panel banned-drop">
+    <h3>Banned Attributes</h3>
+    {{#if bannedRows.length}}
+    <table class="tristat-table items">
+      <tbody>
+        {{#each bannedRows as |b|}}
+        <tr data-index="{{b.index}}">
+          <th>{{b.name}}</th>
+          <td class="controls"><a class="control" data-action="removeBanned" title="Remove from the banned list"><i class="fa-solid fa-trash"></i></a></td>
+        </tr>
+        {{/each}}
+      </tbody>
+    </table>
+    {{/if}}
+    <p class="hint">Drag an attribute here to stop the linked character taking it (matched on its rulebook name). The compendium fills in the book's list; the GM can change or clear it.</p>
+  </div>
+</section>

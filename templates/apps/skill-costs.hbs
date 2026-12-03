@@ -1,0 +1,27 @@
+<div class="skill-costs-body">
+  {{#if locked}}<p class="hint">These are the {{preset}} costs (Table 4-3). To set your own, choose Custom under Skill cost genre in the game settings. A dash: not available in this genre.</p>
+  {{else}}<p class="hint">Character Points per rank for each skill in this world. Changed values are shown in bold. Custom skills set their own cost on the character sheet.</p>{{/if}}
+  <div class="cost-columns">
+    {{#each sections as |s|}}
+    <div class="panel">
+      <h3>{{s.label}}</h3>
+      <table class="tristat-table">
+        <thead><tr><th>Skill</th><th>Cost</th><th>Default</th></tr></thead>
+        <tbody>
+          {{#each s.rows as |r|}}
+          <tr>
+            <th>{{#if r.changed}}<strong>{{r.label}}</strong>{{else}}{{r.label}}{{/if}}</th>
+            <td>{{#if @root.locked}}{{#if r.unavailable}}—{{else}}{{r.value}}{{/if}}{{else}}<input type="number" name="{{r.name}}" value="{{r.value}}" min="0" step="1">{{/if}}</td>
+            <td>{{r.default}}</td>
+          </tr>
+          {{/each}}
+        </tbody>
+      </table>
+    </div>
+    {{/each}}
+  </div>
+  {{#unless locked}}<footer>
+    <button type="button" data-action="resetDefaults"><i class="fa-solid fa-rotate-left"></i> Reset all to defaults</button>
+    <button type="submit"><i class="fa-solid fa-floppy-disk"></i> Save</button>
+  </footer>{{/unless}}
+</div>

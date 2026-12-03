@@ -1,0 +1,39 @@
+<section class="tab {{tab.cssClass}}" data-group="primary" data-tab="specialAttack">
+  <div class="panel sa-summary">
+    <h3>Special Attack</h3>
+    <table class="tristat-table">
+      <tbody>
+        <tr><th>Damage from progression{{#unless saLinear}} <span class="hint">(the GM sets the progression to Linear, 20 per level)</span>{{/unless}}</th><td class="derived">{{sa.base}}</td></tr>
+        <tr><th>Ability slots ({{sa.abilitySlots}})</th><td class="derived">−{{sa.abilityDamage}}</td></tr>
+        <tr><th>Disability slots ({{sa.disabilitySlots}})</th><td class="derived">+{{sa.disabilityDamage}}</td></tr>
+        <tr class="total{{#if sa.belowMinimum}} over{{/if}}"><th>Damage</th><td class="derived">{{sa.damage}}</td></tr>
+      </tbody>
+    </table>
+    {{#if sa.belowMinimum}}<p class="warning">Below the book's minimum of {{sa.minimum}} damage: add a level or a disability, or remove an ability (p. 32).</p>{{/if}}
+    {{#if onCharacter}}
+    <button type="button" data-action="saToWeapon" title="{{#if hasWeapon}}Update the weapon made from this attack (damage and abilities/disabilities; your skill, armour and HP stay){{else}}Add a weapon to the Weapons tab with this attack's damage, skill and abilities/disabilities{{/if}}"><i class="fa-solid fa-crosshairs"></i> {{#if hasWeapon}}Update weapon{{else}}Add to Weapons{{/if}}</button>
+    {{/if}}
+  </div>
+
+  {{#each optionGroups as |g|}}
+  <div class="panel option-group">
+    <h3>{{g.label}}</h3>
+    <table class="tristat-table options sa-options">
+      <thead><tr><th>{{g.itemLabel}}</th><th># of Slots</th><th>Spent</th><th>Bonus</th></tr></thead>
+      <tbody>
+        {{#each g.rows as |o|}}
+        <tr class="{{#if o.taken}}taken{{/if}}">
+          <th>
+            <details class="sa-description"><summary>{{o.label}}</summary><p>{{o.description}}</p></details>
+          </th>
+          <td title="{{o.takesText}}">{{o.slotsText}}{{#if o.takesText}} <span class="hint">({{o.takesText}})</span>{{/if}}</td>
+          <td><input type="number" name="{{o.name}}" value="{{o.level}}" min="0" step="{{o.step}}" {{#if o.max}}max="{{o.max}}"{{/if}}></td>
+          <td class="note">{{o.note}}</td>
+        </tr>
+        {{/each}}
+      </tbody>
+    </table>
+  </div>
+  {{/each}}
+  <p class="hint">Click a name for a summary.</p>
+</section>

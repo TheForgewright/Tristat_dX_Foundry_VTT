@@ -1,0 +1,68 @@
+<section class="tab {{tab.cssClass}}" data-group="primary" data-tab="options">
+  {{#if isWeapon}}
+  <div class="panel option-drop">
+    {{#if linkedAttack}}<p class="hint"><i class="fa-solid fa-link"></i> Made from {{linkedAttack.name}}: its abilities and disabilities follow the attack. Change them there.</p>
+    {{else}}<p class="hint"><i class="fa-solid fa-hand-pointer"></i> Pick Special Attack abilities and disabilities below, or drag them here.</p>
+    <div class="option-add">
+      <select class="weapon-option-pick" aria-label="Ability or disability to add">
+        <option value="">— Add an ability or disability —</option>
+        {{#each weaponOptionChoices as |g|}}<optgroup label="{{g.label}}">{{#each g.options as |o|}}<option value="{{o.value}}">{{o.label}}</option>{{/each}}</optgroup>{{/each}}
+      </select>
+      <button type="button" data-action="addWeaponOption"><i class="fa-solid fa-plus"></i> Add</button>
+    </div>{{/if}}
+    <table class="tristat-table options">
+      <thead><tr><th>Option</th><th>Type</th><th>Slots</th><th>Value</th><th>Max</th><th>Note</th><th></th></tr></thead>
+      <tbody>
+        {{#each weaponOptions as |o|}}
+        <tr data-index="{{o.index}}">
+          <th>{{o.label}}</th>
+          <td>{{o.kind}}</td>
+          <td>{{o.slots}}</td>
+          {{#if o.hasValue}}
+          <td>{{#if @root.linkedAttack}}{{o.level}}{{else}}<input type="number" name="weaponOptions.{{o.index}}.level" value="{{o.level}}" min="1" max="{{o.max}}">{{/if}}</td>
+          <td>{{o.max}}</td>
+          {{else}}
+          <td>—</td><td>—</td>
+          {{/if}}
+          <td class="note">{{o.note}}</td>
+          <td class="controls">{{#unless @root.linkedAttack}}<a class="control" data-action="removeWeaponOption" title="Remove"><i class="fa-solid fa-trash"></i></a>{{/unless}}</td>
+        </tr>
+        {{else}}
+        <tr><td colspan="7" class="empty">None yet.</td></tr>
+        {{/each}}
+      </tbody>
+    </table>
+  </div>
+  {{else}}
+  <div class="panel totals">
+    {{#if isTechniques}}<span>Combat Techniques: {{system.combatTechniques.spent}} of {{system.combatTechniques.available}} used, {{system.combatTechniques.remaining}} left</span>{{/if}}
+    {{#if isNaturalWeapons}}<span>Natural Weapons: {{system.naturalWeapons.used}} of {{system.naturalWeapons.available}} taken (one per level), {{system.naturalWeapons.remaining}} left</span>{{#if naturalOnCharacter}} <button type="button" data-action="naturalToWeapons" title="Add the strikes (claws, fangs, horns, tail) to the Weapons tab, or update the ones added before"><i class="fa-solid fa-crosshairs"></i> Add to Weapons</button>{{/if}}{{/if}}
+    {{#if forceField}}<span>{{forceField.summary}}</span>{{#each forceField.warnings as |w|}}<span class="warning"><i class="fa-solid fa-triangle-exclamation"></i> {{w}}</span>{{/each}}
+    <label class="toggle-inline" title="Not skin-tight: it also covers a vehicle or mecha its character drives"><span><input type="checkbox" name="system.forceField.projected" {{checked source.forceField.projected}}> Projected (covers a vehicle)</span></label>{{/if}}
+    {{#if isMovement}}<span>Special Movement: {{system.specialMovement.used}} of {{system.specialMovement.available}} types used (one per level), {{system.specialMovement.remaining}} left</span>{{/if}}
+  </div>
+  {{#each optionGroups as |g|}}
+  <div class="panel option-group">
+    <h3>{{g.label}}</h3>
+    <table class="tristat-table options">
+      <thead><tr><th>Option</th>{{#if g.isToggle}}<th>{{#if g.isForceField}}Counts as{{else}}Types{{/if}}</th><th>Has it</th>{{else}}<th>Level</th><th>Max</th>{{/if}}<th>Note</th></tr></thead>
+      <tbody>
+        {{#each g.rows as |o|}}
+        <tr class="{{#if o.taken}}taken{{/if}}">
+          <th>{{o.label}}</th>
+          {{#if g.isToggle}}
+          <td>{{o.slotsText}}{{#if o.takesText}} <span class="hint">(each)</span>{{/if}}</td>
+          <td>{{#if o.toggle}}<input type="checkbox" name="{{o.name}}" {{checked o.taken}}>{{else}}<input type="number" name="{{o.name}}" value="{{o.level}}" min="0" step="{{o.step}}" title="One per dimension">{{/if}}</td>
+          {{else}}
+          <td><input type="number" name="{{o.name}}" value="{{o.level}}" min="0" {{#if o.max}}max="{{o.max}}"{{/if}}></td>
+          <td>{{#if o.max}}{{o.max}}{{else}}—{{/if}}</td>
+          {{/if}}
+          <td class="note">{{o.note}}</td>
+        </tr>
+        {{/each}}
+      </tbody>
+    </table>
+  </div>
+  {{/each}}
+  {{/if}}
+</section>

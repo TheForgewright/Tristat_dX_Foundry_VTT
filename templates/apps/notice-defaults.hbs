@@ -1,0 +1,9 @@
+<div class="standard-form">
+  <p class="hint">House rule, not in the book. The Notice check window opens with these Stats ticked. Two or three are averaged, rounded up (book p. 60). They can still be changed in the window.</p>
+  <label class="toggle-inline"><span><input type="checkbox" name="enabled" {{checked enabled}}> Use these defaults</span></label>
+  <fieldset class="notice-boxes">
+    <legend>Default Stats</legend>
+    {{#each stats as |s|}}<label class="toggle-inline"><span><input type="checkbox" name="stat.{{s.key}}" {{checked s.checked}}> {{s.label}}</span></label>{{/each}}
+  </fieldset>
+  <footer class="form-footer"><button type="submit"><i class="fa-solid fa-floppy-disk"></i> Save</button></footer>
+</div>

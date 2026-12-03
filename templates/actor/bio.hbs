@@ -1,0 +1,25 @@
+<section class="tab {{tab.cssClass}}" data-group="primary" data-tab="bio">
+  <div class="bio-top">
+    <div class="panel details">
+      <h3>Details</h3>
+      <label>Age <input type="text" name="system.details.age" value="{{source.details.age}}"></label>
+      <label>Gender <input type="text" name="system.details.gender" value="{{source.details.gender}}"></label>
+      <label title="Blank: an average human, 200 cm">Height (cm) <input type="number" name="system.details.height" value="{{source.details.height}}" min="0" step="1"></label>
+      <label title="Blank: an average human, 100 kg">Weight (kg) <input type="number" name="system.details.weight" value="{{source.details.weight}}" min="0" step="1"></label>
+      <label>Occupation <input type="text" name="system.details.occupation" value="{{source.details.occupation}}"></label>
+      <label>Affiliation <input type="text" name="system.details.affiliation" value="{{source.details.affiliation}}"></label>
+    </div>
+    <div class="panel art">
+      <h3>Character Art</h3>
+      <img class="art-alt" src="{{#if source.artAlt}}{{source.artAlt}}{{else}}icons/svg/mystery-man.svg{{/if}}" alt="Character art" data-action="pickArt" title="Click to choose art">
+    </div>
+  </div>
+  <div class="panel">
+    <h3>Biography</h3>
+    {{formInput bioField value=source.biography enriched=enrichedBiography name="system.biography" toggled=true}}
+  </div>
+  <div class="panel">
+    <h3>Notes</h3>
+    {{formInput notesField value=source.notes enriched=enrichedNotes name="system.notes" toggled=true}}
+  </div>
+</section>

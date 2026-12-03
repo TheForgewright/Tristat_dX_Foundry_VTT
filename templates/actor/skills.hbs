@@ -1,0 +1,139 @@
+<section class="tab {{tab.cssClass}}" data-group="primary" data-tab="skills">
+  <nav class="sheet-tabs tabs sub-tabs" data-group="skills">
+    {{#each skillTabs as |t|}}
+    <a class="{{t.cssClass}}" data-action="tab" data-group="skills" data-tab="{{t.id}}">{{t.label}}</a>
+    {{/each}}
+  </nav>
+
+  <div class="tab {{trainedTab.cssClass}} trained-skills" data-group="skills" data-tab="trained">
+    {{#if trained.empty}}<p class="empty">No trained skills yet. Ranks are set on the other skill tabs.</p>{{/if}}
+    {{#each trained.sections as |s|}}
+    <h3>{{s.label}}</h3>
+    <table class="tristat-table skills trained">
+      <colgroup><col class="c-roll"><col class="c-skill"><col class="c-stat"><col class="c-rank"><col class="c-spec-on"><col class="c-spec"><col class="c-total"><col class="c-damage"></colgroup>
+      <thead>
+        <tr><th></th><th>Skill</th><th>{{#if s.isCombat}}Vs{{else}}Stat{{/if}}</th><th>Rank</th><th title="Specialty in use: +1 (the same box as on the skill's own tab)">+1</th><th>Specialties</th><th title="Roll at or under this">Total</th><th>{{#if s.isCombat}}Damage{{/if}}</th></tr>
+      </thead>
+      <tbody>
+        {{#each s.rows as |r|}}
+        <tr>
+          <td><a class="control roll" data-action="{{r.action}}"{{#if r.key}} data-key="{{r.key}}"{{/if}}{{#if r.id}} data-id="{{r.id}}"{{/if}} title="{{#if r.isDefence}}Defend with {{r.label}}: opens the Defence window{{else}}Roll {{r.label}}{{/if}}"><i class="fa-solid {{#if r.isDefence}}fa-shield-halved{{else}}fa-dice{{/if}}"></i></a></td>
+          <th>{{r.label}}</th>
+          <td class="stat-rule">{{#if r.choices}}{{#each r.choices as |c|}}<label class="box" title="{{c.name}}"><input type="radio" form="tristat-trained-none" name="{{@root.trainedPrefix}}-{{../field}}" data-actor-field="{{../field}}" value="{{c.stat}}" {{checked c.checked}}>{{c.label}}</label>{{/each}}{{else}}{{r.stat}}{{/if}}</td>
+          <td class="derived">{{r.rank}}</td>
+          <td>{{#if r.noBonus}}<span title="No +1 for Specialisations (book p. 49)">—</span>{{else}}<input type="checkbox" form="tristat-trained-none" data-actor-field="{{r.path}}.bonus" {{checked r.bonus}} title="Specialty in use: +1"> {{/if}}</td>
+          <td>{{r.specialties}}</td>
+          <td class="derived{{#if r.adjusted}} has-breakdown{{/if}}"{{#if r.adjusted}} title="{{r.adjusted}}"{{/if}}>{{r.target}}</td>
+          <td class="derived">{{#if s.isCombat}}{{#if r.isAttack}}{{r.damage}}{{else}}—{{/if}}{{/if}}</td>
+        </tr>
+        {{/each}}
+      </tbody>
+    </table>
+    {{/each}}
+  </div>
+
+  {{#each skillGroups as |g|}}
+  <div class="tab {{g.tab.cssClass}}" data-group="skills" data-tab="{{g.id}}">
+    <table class="tristat-table skills">
+      <thead>
+        <tr><th></th><th>Skill</th><th>Stat</th><th>Rank</th><th>Cost</th><th>Extra</th><th title="+1 bonus">+1</th><th>Specialties</th><th>Spent</th><th></th></tr>
+      </thead>
+      <tbody>
+        {{#each g.rows as |r|}}
+        {{#if r.hasLines}}
+        <tr class="skill-header">
+          <td><a class="control" data-action="addSkillLine" data-key="{{r.key}}" title="Add {{r.lineLabel}}"><i class="fa-solid fa-plus"></i></a></td>
+          <th colspan="7">{{r.label}} <span class="hint">one line per {{r.lineLabelLower}}{{#if r.extraCost}}; each after the first costs {{r.extraCost}} per level{{/if}}</span></th>
+          <td class="derived">{{r.spent}}</td>
+          <td></td>
+        </tr>
+        {{#each r.lines as |l|}}
+        <tr class="skill-line" data-key="{{r.key}}" data-index="{{l.index}}">
+          <td><a class="control roll" data-action="rollSkillLine" data-key="{{r.key}}" data-id="{{l.id}}" title="Roll {{r.label}}: {{l.name}}"><i class="fa-solid fa-dice"></i></a></td>
+          <th><input type="text" name="{{l.path}}.name" value="{{l.name}}" placeholder="{{r.placeholder}}"></th>
+          <td class="stat-rule">
+            {{#if l.choices.length}}
+              {{#each l.choices as |c|}}<label class="box" title="{{c.stat}}"><input type="radio" name="{{l.path}}.choice" value="{{c.stat}}" {{checked c.checked}}>{{c.label}}</label>{{/each}}
+            {{else}}{{r.rule}}{{/if}}
+          </td>
+          <td><input type="number" name="{{l.path}}.rank" value="{{l.rank}}" min="0" max="{{@root.limits.skillMax}}"></td>
+          <td class="derived">{{l.cost}}</td>
+          <td><input type="number" name="{{l.path}}.extra" value="{{l.extra}}" min="0"></td>
+          <td>{{#if r.noBonus}}<span title="No +1 for Specialisations (book p. 49)">—</span>{{else}}<input type="checkbox" name="{{l.path}}.bonus" {{checked l.bonus}}>{{/if}}</td>
+          <td><input type="text" name="{{l.path}}.specialties" value="{{l.specialties}}"></td>
+          <td class="derived">{{l.spent}}</td>
+          <td><a class="control" data-action="deleteSkillLine" title="Delete line"><i class="fa-solid fa-trash"></i></a></td>
+        </tr>
+        {{/each}}
+        {{else}}
+        <tr>
+          <td><a class="control roll" data-action="rollSkill" data-key="{{r.key}}" title="Roll {{r.label}}"><i class="fa-solid fa-dice"></i></a></td>
+          <th>{{r.label}}</th>
+          <td class="stat-rule">
+            {{#if r.choices.length}}
+              {{#each r.choices as |c|}}<label class="box" title="{{c.stat}}"><input type="radio" name="{{r.path}}.choice" value="{{c.stat}}" {{checked c.checked}}>{{c.label}}</label>{{/each}}
+            {{else}}{{r.rule}}{{/if}}
+          </td>
+          <td><input type="number" name="{{r.path}}.rank" value="{{r.rank}}" min="0" max="{{@root.limits.skillMax}}"></td>
+          <td class="derived"{{#if r.unavailable}} title="Not available in this genre (Skill cost genre, Table 4-3)"{{/if}}>{{r.cost}}</td>
+          <td><input type="number" name="{{r.path}}.extra" value="{{r.extra}}" min="0"></td>
+          <td>{{#if r.noBonus}}<span title="No +1 for Specialisations (book p. 49)">—</span>{{else}}<input type="checkbox" name="{{r.path}}.bonus" {{checked r.bonus}}>{{/if}}</td>
+          <td><input type="text" name="{{r.path}}.specialties" value="{{r.specialties}}"></td>
+          <td class="derived">{{r.spent}}</td>
+          <td></td>
+        </tr>
+        {{/if}}
+        {{/each}}
+        {{#each g.custom as |r|}}
+        <tr class="custom" data-index="{{r.index}}">
+          <td><a class="control roll" data-action="rollCustomSkill" data-id="{{r.id}}" title="Roll {{r.name}}"><i class="fa-solid fa-dice"></i></a></td>
+          <th>
+            <input type="text" name="{{r.path}}.name" value="{{r.name}}" placeholder="Custom skill">
+            <select name="{{r.path}}.tab" title="Which tab this skill shows on">{{selectOptions @root.customTabChoices selected=r.tab}}</select>
+          </th>
+          <td class="stat-rule">
+            <select name="{{r.path}}.stat">{{selectOptions r.ruleOptions selected=r.stat}}</select>
+            {{#if r.isChoice}}
+              {{#each r.choices as |c|}}<label class="box" title="{{c.stat}}"><input type="radio" name="{{r.path}}.choice" value="{{c.stat}}" {{checked c.checked}}>{{c.label}}</label>{{/each}}
+            {{/if}}
+          </td>
+          <td><input type="number" name="{{r.path}}.rank" value="{{r.rank}}" min="0" max="{{@root.limits.skillMax}}"></td>
+          <td><input type="number" name="{{r.path}}.cost" value="{{r.cost}}" min="0" title="Cost per rank for this skill"></td>
+          <td><input type="number" name="{{r.path}}.extra" value="{{r.extra}}" min="0"></td>
+          <td><input type="checkbox" name="{{r.path}}.bonus" {{checked r.bonus}}></td>
+          <td><input type="text" name="{{r.path}}.specialties" value="{{r.specialties}}"></td>
+          <td class="derived">{{r.spent}}</td>
+          <td><a class="control" data-action="deleteCustomSkill" title="Delete custom skill"><i class="fa-solid fa-trash"></i></a></td>
+        </tr>
+        {{/each}}
+      </tbody>
+    </table>
+    <button type="button" class="add" data-action="addCustomSkill" data-tab="{{g.id}}"><i class="fa-solid fa-plus"></i> Add custom skill</button>
+  </div>
+  {{/each}}
+
+  <div class="tab {{combatTab.cssClass}}" data-group="skills" data-tab="combat">
+    <table class="tristat-table skills">
+      <thead>
+        <tr><th></th><th>Combat skill</th><th>Vs</th><th>Rank</th><th>Cost</th><th>Extra</th><th title="+1 bonus">+1</th><th>Mod</th><th>Specialties</th><th>Spent</th><th>Damage</th></tr>
+      </thead>
+      <tbody>
+        {{#each combat as |r|}}
+        <tr>
+          <td>{{#if r.isAttack}}<a class="control roll" data-action="rollCombatSkill" data-key="{{r.key}}" title="Roll {{r.label}}"><i class="fa-solid fa-dice"></i></a>{{else}}<a class="control roll" data-action="rollCombatSkill" data-key="{{r.key}}" title="Defend with {{r.label}}: opens the Defence window"><i class="fa-solid fa-shield-halved"></i></a>{{/if}}</td>
+          <th>{{r.label}}</th>
+          <td>{{r.kind}}</td>
+          <td><input type="number" name="{{r.path}}.rank" value="{{r.rank}}" min="0" max="{{@root.limits.skillMax}}"></td>
+          <td class="derived"{{#if r.unavailable}} title="Not available in this genre (Skill cost genre, Table 4-3)"{{/if}}>{{r.cost}}</td>
+          <td><input type="number" name="{{r.path}}.extra" value="{{r.extra}}" min="0"></td>
+          <td><input type="checkbox" name="{{r.path}}.bonus" {{checked r.bonus}}></td>
+          <td><input type="number" name="{{r.path}}.mod" value="{{r.mod}}" title="{{#if r.isAttack}}Adds to damage{{else}}Adds to target{{/if}}"></td>
+          <td><input type="text" name="{{r.path}}.specialties" value="{{r.specialties}}"></td>
+          <td class="derived">{{r.spent}}</td>
+          <td class="derived">{{#if r.isAttack}}{{r.damage}}{{else}}—{{/if}}</td>
+        </tr>
+        {{/each}}
+      </tbody>
+    </table>
+  </div>
+</section>

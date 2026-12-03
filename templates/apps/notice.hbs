@@ -1,0 +1,25 @@
+<div class="standard-form">
+  <div class="form-grid">
+    <fieldset class="notice-boxes">
+      <legend title="Two or three Stats: their average, rounded up (book p. 60)">Stat</legend>
+      {{#each stats as |s|}}<label class="toggle-inline"><span><input type="checkbox" name="stat.{{s.key}}" {{checked s.checked}}> {{s.label}}</span></label>{{/each}}
+    </fieldset>
+    <fieldset class="notice-boxes">
+      <legend title="Heightened Senses: +4 for a check using the enhanced sense, +8 if taken twice (p. 22). The best one counts">Senses used</legend>
+      {{#each senses as |s|}}<label class="toggle-inline"><span><input type="checkbox" name="sense.{{s.field}}" {{checked s.checked}}> {{s.label}}</span></label>{{/each}}
+    </fieldset>
+    <label title="Anything else the GM rules: how well hidden it is, distractions, distance">Modifier <input type="number" name="mod" value="{{state.mod}}"></label>
+    <label title="A blind GM roll keeps a failure from telling the player something is there (p. 60)">Roll as <select name="mode">{{selectOptions modes selected=state.mode}}</select></label>
+  </div>
+  {{#if noStat}}<p class="hint">Tick at least one Stat.</p>{{/if}}
+  {{#if rows.length}}
+  <table class="tristat-table">
+    <thead><tr><th>Character</th><th>Check value</th><th>From</th></tr></thead>
+    <tbody>{{#each rows as |r|}}<tr><th>{{r.name}}</th>{{#if r.autoFail}}<td>—</td><td class="hint">Automatically fails: {{r.autoFail}}.</td>{{else if r.able}}<td class="derived">{{r.target}}</td><td class="hint">{{r.parts}}</td>{{else}}<td>—</td><td class="hint">Can't sense this (no Sixth Sense for it); not rolled.</td>{{/if}}</tr>{{/each}}</tbody>
+  </table>
+  {{else}}<p class="hint">Select the tokens making the check.</p>{{/if}}
+  <p class="hint">"Notice checks" effects (Heightened Awareness: +2 per level) and Heightened Senses (+4 or +8 for a ticked sense) are added automatically. Sixth Sense categories come from the selected characters.</p>
+  <footer class="form-footer">
+    <button type="button" data-action="roll" {{#unless rows.length}}disabled{{/unless}}><i class="fa-solid fa-eye"></i> Roll Notice</button>
+  </footer>
+</div>

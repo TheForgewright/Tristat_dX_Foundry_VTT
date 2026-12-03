@@ -1,0 +1,295 @@
+/* Tri-Stat: plain working styles. The CSB look comes in phase 11. */
+
+.tristat.sheet .window-content { padding: 0.5rem; display: flex; flex-direction: column; gap: 0.5rem; }
+.tristat.sheet .tab { overflow-y: auto; }
+.tristat.sheet .tab:not(.active) { display: none; }
+.tristat.sheet .panel { border: 1px solid var(--color-border, #999); border-radius: 4px; padding: 0.4rem 0.6rem; margin-bottom: 0.5rem; }
+.tristat.sheet h3 { margin: 0 0 0.3rem; font-size: 1rem; border-bottom: none; }
+.tristat.sheet .hint { font-size: 0.8rem; opacity: 0.75; margin: 0 0 0.4rem; }
+.tristat.sheet .empty { font-style: italic; opacity: 0.7; }
+.tristat.sheet .derived { font-weight: bold; text-align: center; }
+.tristat.sheet input[type="number"] { width: 3.5rem; text-align: center; }
+.tristat.sheet input.short { width: 3.5rem; }
+.tristat.sheet a.control { margin: 0 0.15rem; cursor: pointer; }
+.tristat.sheet button.add { width: auto; margin-top: 0.3rem; }
+
+/* Header */
+.tristat .tristat-header { display: flex; gap: 0.75rem; align-items: flex-start; }
+.tristat .tristat-header .portrait { width: 96px; height: 96px; object-fit: cover; border: none; cursor: pointer; flex: 0 0 96px; }
+.tristat .tristat-header .header-main { flex: 1; display: flex; flex-direction: column; gap: 0.4rem; }
+.tristat .tristat-header .actor-name { font-size: 1.5rem; height: auto; }
+.tristat .tristat-header .name-row { display: flex; align-items: center; gap: 0.5rem; }
+.tristat .tristat-header .name-row .actor-name { flex: 1; }
+.tristat .audit-toggle { white-space: nowrap; opacity: 0.6; }
+.tristat .audit-toggle.flagged { opacity: 1; color: var(--color-level-warning, #d98c00); font-weight: bold; }
+.tristat ul.audit-parts { flex-direction: column; align-items: flex-start; margin: 0; padding-left: 1.2rem; list-style: disc; font-size: 0.85rem; }
+.tristat ul.audit-parts a { cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
+.tristat ul.audit-parts li.muted { opacity: 0.6; }
+.tristat a.control.switch-off { opacity: 0.45; }
+.tristat a.control.switch-off.off { opacity: 1; color: var(--color-level-error, #c00); }
+.tristat ul.audit-parts a.audit-dismiss { text-decoration: none; }
+.tristat .header-stats { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.tristat .stat-box { display: flex; flex-direction: column; align-items: center; border: 1px solid var(--color-border, #999); border-radius: 4px; padding: 0.2rem 0.5rem; }
+.tristat .stat-box .label { font-size: 0.75rem; text-transform: uppercase; opacity: 0.8; }
+.tristat .stat-box .pair { display: flex; align-items: center; gap: 0.25rem; white-space: nowrap; }
+.tristat .stat-box .hint { margin: 0; font-size: 0.7rem; }
+
+/* Tables */
+.tristat .tristat-table { width: 100%; border-collapse: collapse; margin: 0; }
+.tristat .tristat-table th, .tristat .tristat-table td { padding: 0.15rem 0.3rem; text-align: left; vertical-align: middle; }
+.tristat .tristat-table thead th { font-size: 0.75rem; text-transform: uppercase; opacity: 0.8; }
+.tristat .tristat-table tr.total th, .tristat .tristat-table tr.total td { border-top: 1px solid var(--color-border, #999); }
+.tristat .tristat-table.skills input[type="text"] { min-width: 6rem; }
+.tristat .tristat-table .stat-rule { white-space: nowrap; font-size: 0.85rem; }
+.tristat .tristat-table .box { display: inline-flex; align-items: center; margin-right: 0.2rem; }
+.tristat .tristat-table tr.custom th input, .tristat .tristat-table tr.custom th select { display: block; width: 100%; }
+.tristat .tristat-table td.img img { width: 28px; height: 28px; border: none; }
+.tristat .tristat-table td.controls { white-space: nowrap; text-align: right; }
+.tristat .tristat-table td.flaws { font-size: 0.8rem; }
+
+/* Stats tab: two columns of panels */
+.tristat .tab[data-tab="stats"].active { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; align-content: start; }
+.tristat .tab[data-tab="stats"] .panel { margin: 0; }
+
+/* Skill sub-tabs */
+.tristat .sub-tabs { display: flex; gap: 0.5rem; margin-bottom: 0.4rem; border-bottom: 1px solid var(--color-border, #999); }
+.tristat .sub-tabs a { padding: 0.2rem 0.5rem; }
+.tristat .sub-tabs a.active { font-weight: bold; text-decoration: underline; }
+
+/* Groups */
+.tristat .group-header { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.3rem; }
+.tristat .group-header input[type="text"] { flex: 1; font-weight: bold; }
+.tristat .group-header .group-name { flex: 1; font-weight: bold; }
+.tristat .group-header .toggle { display: flex; align-items: center; gap: 0.2rem; font-size: 0.8rem; white-space: nowrap; }
+.tristat .group-header .group-total { font-size: 0.85rem; white-space: nowrap; }
+
+/* Bio */
+.tristat .bio-top { display: flex; gap: 0.5rem; }
+.tristat .bio-top .details { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 0.3rem 0.6rem; align-content: start; }
+.tristat .bio-top .details h3 { grid-column: 1 / -1; }
+.tristat .bio-top .details label { display: flex; flex-direction: column; font-size: 0.8rem; }
+.tristat .bio-top .art { flex: 0 0 200px; text-align: center; }
+.tristat .bio-top .art-alt { max-width: 100%; max-height: 260px; border: none; cursor: pointer; }
+.tristat prose-mirror { min-height: 8rem; }
+/* Descriptions: the box grows to its text instead of scrolling inside a narrow strip;
+   on the Description tab it also fills the space the tab has. The tab scrolls when the text is longer. */
+.tristat.sheet .tab.active { flex: 1 1 auto; min-height: 0; }
+.tristat prose-mirror { display: flex; flex-direction: column; height: auto; max-height: none; }
+.tristat prose-mirror .editor-content { flex: 1 1 auto; height: auto; max-height: none; overflow: visible; }
+.tristat .tab[data-tab="description"].active { display: flex; flex-direction: column; }
+.tristat .tab[data-tab="description"] > .panel { flex: 1 1 auto; display: flex; flex-direction: column; }
+.tristat .tab[data-tab="description"] > .panel > prose-mirror { flex: 1 1 auto; }
+
+/* Item sheets */
+.tristat .item-header .portrait.small, .tristat .vehicle-header .portrait.small { width: 64px; height: 64px; flex: 0 0 64px; }
+.tristat .vehicle-header .driver img { width: 24px; height: 24px; border: none; vertical-align: middle; }
+.tristat .item-header .type-label { font-size: 0.8rem; text-transform: uppercase; opacity: 0.8; align-self: center; }
+.tristat .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem 0.8rem; }
+.tristat .form-grid label { display: flex; flex-direction: column; font-size: 0.8rem; }
+.tristat .form-grid label.wide { grid-column: 1 / -1; }
+.tristat .form-grid .derived { text-align: left; font-size: 1rem; }
+.tristat textarea { width: 100%; }
+.tristat .panel.totals { display: flex; flex-direction: column; gap: 0.2rem; font-size: 0.85rem; }
+.tristat .tristat-table.options tr.taken th { font-weight: bold; }
+.tristat .tristat-table.options td.note { font-size: 0.8rem; opacity: 0.85; }
+
+/* Skill cost settings form */
+.tristat.skill-costs .window-content { overflow-y: auto; }
+.tristat.skill-costs .cost-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+.tristat.skill-costs footer { display: flex; gap: 0.5rem; margin-top: 0.5rem; }
+.tristat .progression-row { display: flex; align-items: flex-end; gap: 0.8rem; }
+.tristat .progression-row label { display: flex; flex-direction: column; font-size: 0.8rem; }
+.tristat .progression-row .progression-value { padding-bottom: 0.3rem; }
+
+/* Chat cards */
+.tristat.chat-card .card-header { display: flex; align-items: center; gap: 0.4rem; }
+.tristat.chat-card .card-header h3 { margin: 0; border: none; }
+.tristat.chat-card .card-header img { border: none; }
+.tristat.chat-card .card-skill { margin: 0.2rem 0; font-size: 0.85rem; opacity: 0.8; }
+.tristat.chat-card .card-check { font-size: 1.1rem; margin: 0.3rem 0; }
+.tristat.chat-card .card-check .roll, .tristat.chat-card .card-check .target { font-weight: bold; }
+.tristat.chat-card .card-check.success strong { color: #2e7d32; }
+.tristat.chat-card .card-check.failure strong { color: #c62828; }
+.tristat.chat-card .card-note { font-size: 0.8rem; opacity: 0.8; margin: 0.1rem 0; }
+.tristat.chat-card .card-damage { margin: 0.3rem 0; }
+.tristat.chat-card .card-options { margin: 0.3rem 0 0; padding-left: 1rem; font-size: 0.85rem; }
+.tristat.chat-card .card-options li.disability strong { font-style: italic; }
+.tristat .option-drop { min-height: 8rem; border-style: dashed; }
+.tristat.chat-card .tristat-dice { cursor: pointer; }
+.tristat.chat-card .tristat-dice .roll { border-bottom: 1px dotted currentColor; }
+.tristat.chat-card .tristat-dice .dice-tooltip { display: none; margin-top: 0.3rem; }
+.tristat.chat-card .tristat-dice.expanded .dice-tooltip { display: block; }
+
+/* A number whose breakdown shows on hover (keeps the sheet free of extra columns). */
+.tristat .has-breakdown { cursor: help; text-decoration: underline dotted; text-underline-offset: 3px; }
+
+/* Nested attributes */
+.tristat .contents-drop, .tristat .banned-drop { min-height: 4em; border: 1px dashed var(--color-border-light-tertiary, #999); }
+.tristat tr.over .derived { color: var(--color-level-error, #c00); font-weight: bold; }
+.tristat tr.nested th { font-weight: normal; }
+.tristat tr.nested th::before { content: "↳ "; opacity: 0.6; }
+.tristat tr.nested.inactive { opacity: 0.5; }
+.tristat .transform-toggle { font-weight: normal; font-size: 0.9em; margin-left: 0.5em; white-space: nowrap; }
+.tristat .linked-banner p { margin: 0.25em 0; }
+.tristat .count { font-weight: normal; opacity: 0.8; }
+/* Natural 2 and natural 2X on checks (2 in red, 2X in green) */
+.tristat.chat-card .roll.crit-two { color: #c0392b; font-weight: bold; }
+.tristat.chat-card .roll.crit-max { color: #1e8449; font-weight: bold; }
+.tristat .sa-description summary { cursor: pointer; font-weight: bold; }
+.tristat .sa-description p { font-weight: normal; white-space: normal; max-width: 40em; margin: 0.3em 0; }
+.tristat .warning { color: var(--color-level-error, #c00); }
+
+/* Parts: the fields that add up to a total, laid out side by side under it. Hidden until the total is clicked. */
+.tristat .parts-row:not(.open), .tristat .header-parts:not(.open) { display: none; }
+.tristat .parts { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.3rem 0.6rem; padding: 0.2rem 0.4rem; border-left: 2px solid var(--color-border, #999); }
+.tristat .parts label, .tristat .parts .part { display: flex; flex-direction: column; align-items: center; font-size: 0.75rem; }
+.tristat .parts .part-label { opacity: 0.8; }
+.tristat .parts .plus { align-self: center; font-weight: bold; opacity: 0.7; }
+.tristat .parts .derived { font-size: 0.9rem; padding: 0.15rem 0; }
+.tristat .header-parts { margin-top: -0.2rem; }
+.tristat a.parts-toggle { cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; display: inline-block; min-width: 2rem; }
+.tristat .second-wind { display: flex; align-items: center; gap: 0.2rem; margin: 0; }
+.tristat .derived.wounded { color: var(--color-level-error, #c00); }
+.tristat .recovery-link { cursor: pointer; text-decoration: underline dotted; }
+.tristat.recovery .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.tristat .stat-box.stunned { border-color: var(--color-level-error, #c00); }
+.tristat .uses, .tristat .shots { font-weight: normal; white-space: nowrap; font-size: 0.85em; }
+.tristat .uses input, .tristat .shots input { width: 2.8rem; }
+.tristat .force-field { font-weight: normal; white-space: nowrap; font-size: 0.85em; margin-left: 0.4em; }
+.tristat .force-field label { display: inline-flex; align-items: center; gap: 0.15em; }
+.tristat.chat-card .card-actions { margin: 0.3rem 0 0; }
+.tristat .boost { font-weight: bold; color: var(--color-level-success, #1e8449); cursor: help; }
+.tristat .boosts select { min-width: 10rem; }
+.tristat .tabs-toggle { display: flex; align-items: center; gap: 0.2rem; font-size: 0.8rem; margin-left: auto; }
+.tristat .md-toggle { display: inline-flex; align-items: center; gap: 0.15em; white-space: nowrap; font-size: 0.85em; }
+/* Defence window */
+.tristat.defence-window .window-content { padding: 0.5rem; }
+.tristat.defence-window fieldset { margin: 0 0 0.5rem; }
+.tristat.defence-window .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem 0.8rem; }
+.tristat.defence-window .form-grid label { display: flex; flex-direction: column; font-size: 0.8rem; }
+.tristat.defence-window .defence-target { font-size: 1rem; }
+.tristat.defence-window .form-footer { display: flex; gap: 0.5rem; }
+/* Attack window */
+.tristat.attack-window .window-content { padding: 0.5rem; }
+.tristat.attack-window fieldset { margin: 0 0 0.5rem; }
+.tristat.attack-window .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem 0.8rem; }
+.tristat.attack-window .form-grid label { display: flex; flex-direction: column; font-size: 0.8rem; }
+.tristat.attack-window .form-footer { display: flex; gap: 0.5rem; }
+
+/* A Stat above the Talent Threshold (Table 2-4): fine, but the GM should approve it. */
+.tristat td.over-talent input { outline: 2px solid var(--color-level-warning, #d98c00); outline-offset: -2px; }
+.tristat input.over-dice { outline: 2px solid var(--color-level-warning, #d98c00); outline-offset: -2px; }
+.tristat td.over-dice { color: var(--color-level-warning, #d98c00); font-weight: bold; }
+
+/* Attack window: a summary on top, then radio-style section buttons; one section open at a time. */
+.tristat.attack-window .roll-summary { padding: 0.25rem 0 0.5rem; border-bottom: 1px solid var(--color-border-light-tertiary, #8884); }
+.tristat.attack-window .roll-summary .summary-mod { display: inline-flex; gap: 0.5em; align-items: center; }
+.tristat.attack-window .roll-summary .summary-mod input { width: 5em; }
+.tristat.attack-window .section-buttons { display: flex; flex-wrap: wrap; gap: 0.25rem; margin: 0.5rem 0; }
+.tristat.attack-window .section-buttons .section-button { flex: 1 1 auto; width: auto; }
+.tristat.attack-window .section-buttons .section-button.active { background: var(--color-warm-2, #c9593f); color: var(--color-light-1, #fff); }
+.tristat.attack-window .section-buttons .count { display: inline-block; min-width: 1.4em; padding: 0 0.3em; border-radius: 0.7em; background: #0003; font-size: 0.85em; }
+.tristat.attack-window .section-panel { margin: 0 0 0.5rem; }
+
+/* Defence window: the defence type as buttons up front, option sections below, one open at a time. */
+.tristat.defence-window .roll-summary { padding: 0.25rem 0 0.5rem; border-bottom: 1px solid var(--color-border-light-tertiary, #8884); }
+.tristat.defence-window .type-buttons, .tristat.defence-window .section-buttons { display: flex; flex-wrap: wrap; gap: 0.25rem; margin: 0.5rem 0; }
+.tristat.defence-window .type-button, .tristat.defence-window .section-button { flex: 1 1 auto; width: auto; }
+.tristat.defence-window .type-button.active, .tristat.defence-window .section-button.active { background: var(--color-warm-2, #c9593f); color: var(--color-light-1, #fff); }
+.tristat.defence-window .section-buttons .count { display: inline-block; min-width: 1.4em; padding: 0 0.3em; border-radius: 0.7em; background: #0003; font-size: 0.85em; }
+.tristat.defence-window .section-panel { margin: 0 0 0.5rem; }
+
+/* A vehicle item's link to its vehicle (equipment line) */
+.tristat .tristat-table.items .vehicle-link { display: block; font-size: 0.85em; font-weight: normal; cursor: pointer; }
+
+
+/* Book and page side by side, on their own row */
+.tristat .source-ref { grid-column: 1 / -1; display: grid; grid-template-columns: 3fr 1fr; gap: 0.4rem 0.8rem; }
+.tristat .source-ref label { display: flex; flex-direction: column; font-size: 0.8rem; }
+
+/* Drag to reorder attributes */
+.tristat .tristat-table td.img { white-space: nowrap; }
+.tristat .drag-handle { cursor: grab; opacity: 0.4; padding: 0 2px; vertical-align: middle; }
+.tristat .drag-handle:hover { opacity: 0.9; }
+.tristat tr.dragging { opacity: 0.4; }
+.tristat tr.drop-before > * { box-shadow: inset 0 2px 0 var(--color-border-highlight, #ff6400); }
+.tristat tr.drop-after > * { box-shadow: inset 0 -2px 0 var(--color-border-highlight, #ff6400); }
+.tristat .panel.group.drop-into { outline: 2px dashed var(--color-border-highlight, #ff6400); }
+.tristat .tristat-table tr.inactive > * { opacity: 0.5; }
+
+/* Round-start window */
+.tristat.round-start .round-actor h3 { margin: 0.5rem 0 0.2rem; font-size: 1rem; border-bottom: 1px solid var(--color-border-light-2, #999); }
+.tristat.round-start .round-actor h3 .energy { float: right; font-size: 0.8rem; font-weight: normal; }
+.tristat.round-start .decision { display: block; margin: 0.2rem 0; }
+.tristat.round-start .decision input[type="number"] { width: 3.5rem; }
+.tristat.round-start .decision.short { opacity: 0.6; }
+.tristat.round-start .detail { opacity: 0.75; font-size: 0.85em; }
+.tristat.round-start .reminders { margin: 0.3rem 0 0.2rem 1rem; font-size: 0.85em; }
+.tristat.round-start .track { font-size: 0.8em; margin: 0.2rem 0; }
+.tristat.round-start button.inline { display: inline; width: auto; line-height: 1.4; padding: 0 0.5rem; }
+.tristat.chat-card .initiative-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin: 0.2rem 0; }
+.tristat.chat-card .initiative-row .name { flex: 1; font-weight: bold; }
+.tristat.chat-card .initiative-row .parts { font-size: 0.8em; opacity: 0.8; }
+.tristat.chat-card .initiative-row .dice-tooltip { flex-basis: 100%; }
+#combat .tristat-placeholder { opacity: 0.75; font-style: italic; }
+.tristat-take-turn { width: auto; line-height: 1.2; padding: 0 0.3rem; font-size: 0.75rem; }
+.tristat .force-field .tag { font-size: 0.7rem; padding: 0 0.25rem; border: 1px solid currentColor; border-radius: 3px; opacity: 0.75; }
+
+/* Welcome screen. */
+.tristat-splash .splash-body { display: flex; flex-direction: column; align-items: center; gap: 0.4rem; padding: 0.5rem; text-align: center; }
+.tristat-splash h2 { margin: 0.3rem 0 0; border: none; }
+.tristat-splash .version { margin: 0; opacity: 0.7; font-size: 0.85rem; }
+.tristat-splash details.legal { width: 100%; text-align: left; font-size: 0.85rem; border-top: 1px solid var(--color-border-light-2, #999); padding-top: 0.3rem; }
+.tristat-splash details.legal summary { cursor: pointer; font-weight: bold; }
+.tristat-splash details.legal p { margin: 0.25rem 0; }
+.tristat-splash .form-footer { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.tristat-splash .hide-toggle { font-size: 0.8rem; display: flex; align-items: center; gap: 0.3rem; }
+.tristat-splash .form-footer button { flex: 0 0 auto; width: auto; }
+
+/* Health breakdown: a slight divider before Healing received today. */
+.tristat .health-parts .parts-divider { align-self: stretch; width: 1px; margin: 0 0.5rem; background: var(--color-border-light-tertiary, #999); opacity: 0.6; }
+
+/* At or below 0 Health (p. 69): a notice under the header. */
+.tristat .health-state { margin: 0.25rem 0; padding: 0.25rem 0.5rem; border-left: 3px solid var(--color-level-warning, #c90); }
+.tristat .health-state.unconscious, .tristat .health-state.mortal { border-left-color: var(--color-level-error, #c00); }
+
+/* Trained skills: every section's table lines up. */
+.tristat table.skills.trained { table-layout: fixed; width: 100%; }
+.tristat table.skills.trained col.c-roll { width: 2rem; }
+.tristat table.skills.trained col.c-skill { width: auto; }
+.tristat table.skills.trained col.c-stat { width: 9.5rem; }
+.tristat table.skills.trained td.stat-rule { white-space: nowrap; overflow: visible; }
+.tristat table.skills.trained col.c-rank { width: 3rem; }
+.tristat table.skills.trained col.c-spec-on { width: 2.5rem; }
+.tristat table.skills.trained col.c-spec { width: 22%; }
+.tristat table.skills.trained col.c-total { width: 3.5rem; }
+.tristat table.skills.trained col.c-damage { width: 4.5rem; }
+.tristat table.skills.trained th, .tristat table.skills.trained td { overflow: hidden; text-overflow: ellipsis; }
+.tristat table.skills.trained td:nth-child(n+3) { text-align: center; }
+
+/* Effect formulas. */
+.tristat .effects .formula-cell { display: flex; gap: 0.25rem; align-items: center; }
+.tristat .effects .formula-cell input[type="text"] { flex: 1; font-family: var(--font-monospace, monospace); }
+.tristat .effects .formula-cell input.invalid { outline: 1px solid var(--color-level-error, #c00); }
+
+/* Players' Details: what's in use, as text */
+.tristat .player-detail { display: flex; gap: 0.4em; align-items: baseline; }
+.tristat .player-detail .part-label { opacity: 0.8; }
+.tristat .player-detail .part-label::after { content: ":"; }
+.tristat .derived.over { color: var(--color-level-error, #c00); font-weight: bold; }
+.tristat .purse { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center; margin: 0.25rem 0 0.5rem; }
+.tristat .purse-unit { display: inline-flex; align-items: center; gap: 0.3rem; }
+.tristat .purse-unit img { border: none; object-fit: contain; }
+.tristat .purse-unit input { width: 6em; }
+.tristat.currency-config .currency-symbol { display: flex; align-items: center; gap: 0.3rem; }
+.tristat.currency-config .currency-symbol img { border: none; object-fit: contain; flex: none; }
+/* Movement toggle beside Speed: feet on the ground, Foundry's wings in the air, waves in water. */
+.tristat .movement-toggle { display: inline-flex; align-items: center; justify-content: center; width: 1.4em; }
+.tristat .movement-toggle .wing-icon { display: inline-block; width: 1.25em; height: 1.25em; background-color: currentColor;
+  -webkit-mask: url("/icons/svg/wing.svg") center / contain no-repeat; mask: url("/icons/svg/wing.svg") center / contain no-repeat; }
+.tristat.gadgets-config .gadget-rows input[type="number"] { width: 4em; }
+.tristat.gadgets-config .gadget-status.over { color: var(--color-level-error, #c00); font-weight: bold; }
+.tristat .effects .formula-cell .effect-key { width: 9em; }
+.tristat .insubstantial-toggle, .tristat .exposed-toggle { opacity: 0.45; }
+.tristat .insubstantial-toggle.on { opacity: 1; color: var(--color-text-hyperlink, #2b6cb0); }
+.tristat .exposed-toggle.on { opacity: 1; color: var(--color-level-error, #c53030); }

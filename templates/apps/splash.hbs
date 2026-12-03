@@ -1,0 +1,13 @@
+<div class="splash-body">
+  <h2>Tri-Stat dX for Foundry VTT</h2>
+  <p class="version">Version {{version}}</p>
+  <details class="legal">
+    <summary>Legal and copyright</summary>
+    {{#each legal as |line|}}<p>{{line}}</p>{{/each}}
+    {{#each links as |l|}}<p><a href="{{l.url}}" target="_blank" rel="noopener">{{l.label}}</a></p>{{/each}}
+  </details>
+  <footer class="form-footer">
+    <label class="hide-toggle"><input type="checkbox" name="hide" {{checked hidden}}> Don't show again until the next version</label>
+    <button type="button" data-action="dismiss"><i class="fa-solid fa-check"></i> Close</button>
+  </footer>
+</div>

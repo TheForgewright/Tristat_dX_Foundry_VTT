@@ -1,0 +1,103 @@
+<div class="defence-body">
+  <div class="roll-summary">
+    <nav class="type-buttons">
+      {{#each types as |t|}}<button type="button" class="type-button{{#if t.active}} active{{/if}}" data-action="setType" data-type="{{t.id}}" aria-pressed="{{#if t.active}}true{{else}}false{{/if}}">{{t.label}}</button>{{/each}}
+    </nav>
+    <div class="form-grid">
+      <label title="Ranged attacks: Ranged Defence. Melee: Melee Defence to parry with a weapon, Unarmed Defence to dodge or block with the body (p. 67)">Skill <select name="skill">{{selectOptions skillChoices selected=state.skill}}</select></label>
+      <label>Modifier <input type="number" name="situational" value="{{state.situational}}"></label>
+    </div>
+    {{#if isPrepared}}<p class="hint">First {{prepared.name}} is rolled at {{prepared.targetName}} (resolved as normal). If it fails, this attack hits. If it succeeds, this defence is rolled (as a dodge). It's used up either way (p. 72).</p>{{/if}}
+    {{#if protect}}<p class="hint">Defending {{protect.name}}: one of your defences this round. {{#if isPush}}Table 8-5's penalties are under Situation.{{else if isBody}}If it works, you take the hit instead.{{else}}What gets past the object reaches {{protect.name}}.{{/if}}</p>{{/if}}
+    {{#if sizeBox}}<label class="toggle-inline" title="Shrink and Diminutive (pp. 31, 52): attacks from bigger foes do more. Ticked when the attacker is taller"><span><input type="checkbox" name="sizeDamage" {{checked sizeBox.checked}}> The attacker is bigger: +{{sizeBox.amount}} damage for size</span></label>{{/if}}
+    {{#if blockName}}<p class="hint">Blocking with {{blockName}}.</p>{{/if}}
+    {{#if attributeName}}<p class="hint">With {{attributeName}}.</p>{{/if}}
+
+    {{#if plan.ready}}
+    <p class="defence-target">Defend at <strong>{{plan.target}}</strong> <span class="hint">({{#each plan.parts as |p|}}{{p}}{{#unless @last}}, {{/unless}}{{/each}})</span>.</p>
+    {{else}}
+    <p class="warning">{{plan.reason}}</p>
+    {{/if}}
+  </div>
+
+  {{#if sections.length}}
+  <nav class="section-buttons">
+    {{#each sections as |s|}}<button type="button" class="section-button{{#if s.open}} active{{/if}}" data-action="showSection" data-section="{{s.id}}" aria-pressed="{{#if s.open}}true{{else}}false{{/if}}">{{s.label}}{{#if s.count}} <span class="count">{{s.count}}</span>{{/if}}{{#if s.missing}} <span class="count warning">!</span>{{/if}}</button>{{/each}}
+  </nav>
+  {{/if}}
+
+  {{#if (eq section "attack")}}
+  <fieldset class="section-panel">
+    {{#if fromCard}}
+    <p><strong>{{#if attack.name}}{{attack.name}}{{else}}Attack{{/if}}</strong>{{#if attack.attackerName}} from {{attack.attackerName}}{{/if}}: {{#if (eq attack.kind "ranged")}}ranged{{else}}melee / unarmed{{/if}}{{#if attack.hit.noDamage}}, no damage{{else if attack.effectOnly}}, No Damage (effects only){{/if}}{{#if attack.undetectable}}, Undetectable{{/if}}{{#if attack.crit}}, <strong class="warning">critical hit</strong>{{/if}}{{#if attack.unaware}}, <strong class="warning">target unaware</strong>{{/if}}{{#if attack.ignoreArmour}}, called shot past Armour{{/if}}{{#if attack.trickShot}}, trick shot {{attack.trickShot}}{{/if}}{{#if attack.combination}}, Combination Attack of {{attack.combination}}{{/if}}{{#if attack.grapple}}, a <strong>{{attack.grapple.label}}</strong> using {{attack.grapple.attackerHands}} free hand(s){{/if}}.</p>
+    <p class="hint">Filled in from the attack card.</p>
+    {{else}}
+    <div class="form-grid">
+      <label>Attack <input type="text" name="attack.name" value="{{attack.name}}" placeholder="e.g. Trap's dart"></label>
+      <label title="The weapon's or attack's damage, before the damage roll and ACV">Damage <input type="number" name="attack.damage" value="{{attack.entry.damage}}" min="0"></label>
+      <label title="Added after the damage roll (p. 68)">Attacker's ACV <input type="number" name="attack.acv" value="{{attack.entry.acv}}" min="0"></label>
+      <label>Kind <select name="attack.kind">{{selectOptions kindChoices selected=attack.kind}}</select></label>
+      <label class="toggle-inline"><span><input type="checkbox" name="attack.undetectable" {{checked attack.undetectable}}> Undetectable (−8)</span></label>
+      <label class="toggle-inline"><span><input type="checkbox" name="attack.crit" {{checked attack.crit}}> Critical hit (natural 2: no defence, double damage)</span></label>
+    </div>
+    <p class="hint">Needed before you can defend. From an attack card's Defend button, this is filled in for you.</p>
+    {{/if}}
+  </fieldset>
+  {{/if}}
+
+  {{#if (eq section "block")}}{{#if isBlock}}
+  <fieldset class="section-panel">
+    <div class="form-grid">
+      <label>Block with <select name="block">{{selectOptions blockChoices selected=state.block}}</select></label>
+      {{#if isOther}}<label>Item <input type="text" name="otherName" value="{{state.otherName}}" placeholder="e.g. a chair"></label>
+      <label title="Book p. 83, Table 9-6 has Armour Ratings for common objects">Its Armour <input type="number" name="otherArmour" value="{{state.otherArmour}}" min="0"></label>{{/if}}
+    </div>
+  </fieldset>
+  {{/if}}{{/if}}
+
+  {{#if (eq section "movement")}}{{#if isBlockCheck}}
+  <fieldset class="section-panel">
+    <div class="form-grid">
+      <label title="From the Speed box on the sheet; change it here for this defence. Running −2, sprinting −4 on Block defences only (book p. 66, Table 8-2)">Moving <select name="movement">{{selectOptions movementChoices selected=state.movement}}</select></label>
+    </div>
+  </fieldset>
+  {{/if}}{{/if}}
+
+  {{#if (eq section "protect")}}{{#if isPush}}
+  <fieldset class="section-panel">
+    <div class="form-grid">
+      <label>Where they are <select name="range">{{selectOptions protectRange selected=state.range}}</select></label>
+      <label>They're hidden by <select name="concealment">{{selectOptions protectConcealment selected=state.concealment}}</select></label>
+      <label class="toggle-inline"><span><input type="checkbox" name="targetAwkward" {{checked state.targetAwkward}}> They're in an awkward position (−2)</span></label>
+      <label class="toggle-inline"><span><input type="checkbox" name="defenderAwkward" {{checked state.defenderAwkward}}> You're in an awkward position (−2)</span></label>
+    </div>
+  </fieldset>
+  {{/if}}{{/if}}
+
+  {{#if (eq section "total")}}{{#if isTotal}}
+  <fieldset class="section-panel">
+    <div class="form-grid"><label>Attacks given up <input type="number" name="sacrificed" value="{{state.sacrificed}}" min="1"></label></div>
+  </fieldset>
+  {{/if}}{{/if}}
+
+  {{#if (eq section "attribute")}}{{#if isAttribute}}
+  <fieldset class="section-panel">
+    <div class="form-grid"><label>Attribute <select name="attribute">{{selectOptions attributeChoices selected=state.attribute}}</select></label></div>
+  </fieldset>
+  {{/if}}{{/if}}
+
+  {{#if (eq section "grapple")}}
+  <fieldset class="section-panel">
+    <div class="form-grid">
+      {{#if needsHands}}<label title="However many you have free: the players and GM decide what counts. Starts at your hands (2, plus Extra Arms), or the number you last attacked with">Your free hands <input type="number" name="freeHands" value="{{state.freeHands}}" min="0"></label>{{/if}}
+      {{#if held}}<label class="toggle-inline"><span><input type="checkbox" name="muchStronger" {{checked state.muchStronger}}> Much stronger than {{held.byName}} (penalties halved)</span></label>{{/if}}
+      {{#if isGrabWeapon}}<label class="toggle-inline"><span><input type="checkbox" name="twoHandsOnWeapon" {{checked state.twoHandsOnWeapon}}> Holding the weapon in 2+ hands (+2)</span></label>{{/if}}
+    </div>
+  </fieldset>
+  {{/if}}
+
+  <footer class="form-footer">
+    <button type="button" data-action="rollDefence" {{#unless canRoll}}disabled{{/unless}}><i class="fa-solid fa-dice"></i> Roll defence</button>
+    <button type="button" data-action="takeHit" {{#unless canTakeHit}}disabled{{/unless}} title="{{#if protect}}Don't defend them after all{{else}}No defence: the hit lands (take the damage, or someone defends for you){{/if}}"><i class="fa-solid fa-burst"></i> {{#if protect}}Cancel{{else}}Take the hit{{/if}}</button>
+  </footer>
+</div>

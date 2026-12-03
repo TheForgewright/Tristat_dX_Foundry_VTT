@@ -1,0 +1,10 @@
+<header class="tristat-header item-header">
+  <img class="portrait small" src="{{item.img}}" alt="{{item.name}}" data-action="editImage" data-edit="img" title="Change image">
+  <div class="header-main">
+    <input class="actor-name" type="text" name="name" value="{{item.name}}" placeholder="Name">
+    <div class="header-stats">
+      <span class="type-label">{{typeLabel}}</span>
+      {{#if isAttribute}}<span class="stat-box"><span class="label">Points</span><span class="derived">{{system.total}}</span></span>{{/if}}
+    </div>
+  </div>
+</header>

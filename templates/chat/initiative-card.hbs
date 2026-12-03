@@ -1,0 +1,13 @@
+<div class="tristat chat-card initiative-card">
+  <header class="card-header"><h3>{{title}}</h3></header>
+  <p class="card-skill">Round {{round}} · {{diceLabel}}</p>
+  {{#each rows as |r|}}
+  <div class="initiative-row tristat-dice" title="Click to show the dice">
+    {{#if r.img}}<img src="{{r.img}}" alt="" width="24" height="24">{{/if}}
+    <span class="name">{{r.name}}{{#if r.delayed}} (delaying){{/if}}</span>
+    <span class="parts">{{r.parts}}</span>
+    <strong class="roll">{{r.total}}</strong>
+    {{{r.dice}}}
+  </div>
+  {{/each}}
+</div>

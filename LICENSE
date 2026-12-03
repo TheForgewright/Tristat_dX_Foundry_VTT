@@ -1,0 +1,35 @@
+MIT License
+
+Copyright (c) 2026 TheForgewright
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+---------------------------------------------------------------------------
+
+Game content is not covered by this licence
+
+The MIT licence above covers the system's code only: its JavaScript, templates,
+styles and the descriptions written for it.
+
+Tri-Stat System® is a registered trademark of Dyskami Publishing Company. The
+Tri-Stat System, its game rules, and the names of its game features (Attributes,
+Defects, Skills, equipment and the like) belong to Dyskami Publishing Company and
+are used here with Dyskami's permission. They are not licensed under the MIT
+licence, and this licence grants no rights to them. To use them in your own
+project, ask Dyskami Publishing Company (https://dyskami.ca).

@@ -1,0 +1,123 @@
+<section class="tab {{tab.cssClass}}" data-group="primary" data-tab="stats">
+  <div class="panel">
+    <h3>Stats</h3>
+    <table class="tristat-table">
+      <thead><tr><th></th><th>Stat</th><th>Value</th><th>Total</th></tr></thead>
+      <tbody>
+        {{#each stats as |s|}}
+        <tr>
+          <td><a class="control roll" data-action="rollStat" data-stat="{{s.key}}" title="Roll {{s.label}}"><i class="fa-solid fa-dice"></i></a></td>
+          <th>{{s.label}}</th>
+          <td{{#if s.overTalent}} class="over-talent" title="Above the Talent Threshold ({{@root.limits.talent}} for this game's dice): needs the GM's approval and a solid concept (book p. 8)"{{/if}}><input type="number" name="system.stats.{{s.key}}.value" value="{{s.value}}" min="0" max="{{@root.limits.statMax}}"></td>
+          <td><a class="derived parts-toggle has-breakdown" data-action="toggleParts" data-parts="{{s.key}}" title="{{s.breakdown}}
+Click to change its mod or Drained">{{s.total}}</a></td>
+        </tr>
+        <tr class="parts-row{{#if s.open}} open{{/if}}" data-parts="{{s.key}}">
+          <td colspan="4"><div class="parts">
+            <label>Mod <input type="number" name="system.stats.{{s.key}}.mod" value="{{s.mod}}"></label>
+            <span class="plus">−</span>
+            <label class="has-breakdown" title="Points lost to Drain {{s.label}} attacks. They come back at 1 per hour of rest (book p. 33).">Drained <input type="number" name="system.stats.{{s.key}}.drained" value="{{s.drained}}" min="0"></label>
+            <span class="plus">=</span>
+            <span class="part"><span class="part-label">Mod</span><span class="derived">{{s.modTotal}}</span></span>
+          </div></td>
+        </tr>
+        {{/each}}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="panel">
+    <h3>Derived Values</h3>
+    <table class="tristat-table">
+      <thead><tr><th></th><th>Value</th><th>Total</th></tr></thead>
+      <tbody>
+        {{#*inline "modRow"}}<tr class="parts-row{{#if open}} open{{/if}}" data-parts="{{key}}Mod"><td colspan="3"><div class="parts"><label>Mod <input type="number" name="system.mods.{{key}}" value="{{value}}"{{#if min}} min="{{min}}"{{/if}}></label></div></td></tr>{{/inline}}
+        <tr><td></td><th>Health</th><td><a class="derived parts-toggle has-breakdown" data-action="toggleParts" data-parts="healthMod" title="{{system.breakdown.health}}
+Click to change its mod">{{system.health.max}}</a></td></tr>
+        {{> modRow key="health" value=source.mods.health min="-30" open=openParts.healthMod}}
+        <tr><td><a class="control roll" data-action="rollCombatValue" data-which="acv" title="Roll against ACV (a window to add a modifier first)"><i class="fa-solid fa-dice"></i></a></td><th>ACV</th><td><a class="derived parts-toggle has-breakdown" data-action="toggleParts" data-parts="acvMod" title="{{system.breakdown.acv}}
+Click to change its mod">{{system.acv}}</a></td></tr>
+        {{> modRow key="acv" value=source.mods.acv min="0" open=openParts.acvMod}}
+        <tr><td><a class="control roll" data-action="rollCombatValue" data-which="dcv" title="Defend: opens the Defence window (with its Modifier)"><i class="fa-solid fa-shield-halved"></i></a></td><th>DCV</th><td><a class="derived parts-toggle has-breakdown" data-action="toggleParts" data-parts="dcvMod" title="{{system.breakdown.dcv}}
+Click to change its mod">{{system.dcv}}</a></td></tr>
+        {{> modRow key="dcv" value=source.mods.dcv min="0" open=openParts.dcvMod}}
+        {{#if system.rules.shock}}<tr><td><a class="control roll" data-action="rollShock"  title="Shock check against Soul total"><i class="fa-solid fa-dice"></i></a></td><th>Shock</th><td><a class="derived parts-toggle has-breakdown" data-action="toggleParts" data-parts="shockMod" title="{{system.breakdown.shock}}
+Click to change its mod">{{system.shock}}</a></td></tr>
+        {{> modRow key="shock" value=source.mods.shock min="0" open=openParts.shockMod}}{{/if}}
+        {{#if system.energy.active}}
+        <tr><td></td><th{{#if system.energy.givenBy}} title="On because {{system.energy.givenBy}} gives Energy"{{else if system.energy.neededBy}} title="On because {{system.energy.neededBy}} uses Energy"{{/if}}>Energy</th><td><a class="derived parts-toggle has-breakdown" data-action="toggleParts" data-parts="energyMod" title="{{system.breakdown.energy}}
+Click to change its mod">{{system.energy.max}}</a></td></tr>
+        {{> modRow key="energy" value=source.mods.energy open=openParts.energyMod}}
+        {{/if}}
+        {{#if system.size.shown}}<tr><td></td><th>Size</th><td><span class="derived has-breakdown" title="{{system.size.hover}}">{{system.size.text}}</span></td></tr>{{/if}}
+      </tbody>
+    </table>
+  </div>
+
+  {{#if system.linkInfo}}
+  <div class="panel linked-banner">
+    {{#if system.linkInfo.broken}}
+    <p>Linked to {{#if system.linkInfo.ownerName}}{{system.linkInfo.ownerName}}{{else}}a character that no longer exists{{/if}}, but its attribute is gone. This character uses its own points. <a data-action="unlink">Unlink</a></p>
+    {{else}}
+    <p><strong>{{system.linkInfo.budget.label}}</strong> of <a data-action="openOwner">{{system.linkInfo.ownerName}}</a> ({{system.linkInfo.attributeName}}, {{#if system.linkInfo.budget.count}}rank{{else}}level{{/if}} {{system.linkInfo.level}}){{#if system.linkInfo.budget.count}}: this character is the template for {{system.linkInfo.budget.count}} lackeys, each with the points below{{/if}}.
+      {{#if isNewBodyFormLink}}<a data-action="transformBack" title="Turn this scene's transformed tokens back">Transform back</a> ·{{/if}}
+      <a data-action="unlink">Unlink</a></p>
+    {{/if}}
+  </div>
+  {{/if}}
+
+  <div class="panel">
+    <h3>Experience Tracking</h3>
+    <table class="tristat-table">
+      <tbody>
+        <tr><th>Character Points</th><td><a class="derived parts-toggle" data-action="toggleParts" data-parts="characterPoints" title="Starting + advancement + background. Click to show the parts">{{system.pointTotals.available}}</a></td></tr>
+        <tr class="parts-row{{#if openParts.characterPoints}} open{{/if}}" data-parts="characterPoints">
+          <td colspan="2"><div class="parts">
+            {{#if budget}}
+            <span class="part" title="From {{system.linkInfo.ownerName}}'s {{system.linkInfo.attributeName}}"><span class="part-label">At creation</span><span class="derived">{{budget.characterPoints}}</span></span>
+            {{else}}
+            <label>Starting <input type="number" name="system.points.character" value="{{source.points.character}}" min="0"></label>
+            {{/if}}
+            <span class="plus">+</span>
+            <label title="Advancement Character Points the GM awards every few sessions (book p. 73)">Advancement <input type="number" name="system.points.advancedEarned" value="{{source.points.advancedEarned}}" min="0"></label>
+            <span class="plus">+</span>
+            <label title="Background Points the GM awards for backstory, character quizzes and other contributions (book p. 58)">Background <input type="number" name="system.points.background" value="{{source.points.background}}" min="0"></label>
+            <span class="plus">=</span>
+            <span class="part"><span class="part-label">Total</span><span class="derived">{{system.pointTotals.available}}</span></span>
+          </div></td>
+        </tr>
+        <tr><th>{{#if system.pointTotals.variableStatCosts}}<span class="has-breakdown" title="Variable Stat Costs (Table 2-2): each value costs 1-5 by how high it is for the game dice">Stats (variable costs)</span>{{else}}Stats (value × 2){{/if}}</th><td class="derived">{{system.pointTotals.statCost}}</td></tr>
+        <tr><th>Attributes</th><td class="derived">{{system.pointTotals.attributeCost}}</td></tr>
+        <tr><th>Defects</th><td class="derived">{{#if system.pointTotals.defectPoints}}−{{system.pointTotals.defectPoints}}{{else}}0{{/if}}</td></tr>
+        <tr class="total"><th>Spent</th><td class="derived">{{system.pointTotals.spent}}</td></tr>
+        <tr class="total"><th>Remaining</th><td class="derived">{{system.pointTotals.remaining}}</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="panel">
+    <h3>Skill Points</h3>
+    <table class="tristat-table">
+      <tbody>
+        <tr><th>Skill Points</th><td><a class="derived parts-toggle" data-action="toggleParts" data-parts="skillPoints" title="At creation + earned in play + effects (Highly Skilled...). Click to show the parts">{{system.pointTotals.skillsAvailable}}</a></td></tr>
+        <tr class="parts-row{{#if openParts.skillPoints}} open{{/if}}" data-parts="skillPoints">
+          <td colspan="2"><div class="parts">
+            {{#if budgetSkills}}
+            <span class="part" title="From {{system.linkInfo.ownerName}}'s {{system.linkInfo.attributeName}}"><span class="part-label">Starting</span><span class="derived">{{budget.skillPoints}}</span></span>
+            {{else}}
+            <label>At creation <input type="number" name="system.points.skill" value="{{source.points.skill}}" min="0"></label>
+            {{/if}}
+            <span class="plus">+</span>
+            <label title="Advancement Skill Points the GM awards every few sessions (book p. 73)">Earned in play <input type="number" name="system.points.advancedSkill" value="{{source.points.advancedSkill}}" min="0"></label>
+            <span class="plus">+</span>
+            <span class="part" title="{{#if system.skillPointSources.length}}{{#each system.skillPointSources as |p|}}{{p.label}}: {{p.amount}}{{#unless @last}}; {{/unless}}{{/each}}{{else}}None{{/if}} (Skill Points effects: Highly Skilled +10 per level, Unskilled −10 per BP...)"><span class="part-label">Effects</span><span class="derived">{{system.pointTotals.skillsEffects}}</span></span>
+            <span class="plus">=</span>
+            <span class="part"><span class="part-label">Total</span><span class="derived">{{system.pointTotals.skillsAvailable}}</span></span>
+          </div></td>
+        </tr>
+        <tr class="total"><th>Used</th><td class="derived">{{system.pointTotals.skillsUsed}}</td></tr>
+        <tr class="total"><th>Remaining</th><td class="derived">{{system.pointTotals.skillsRemaining}}</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>

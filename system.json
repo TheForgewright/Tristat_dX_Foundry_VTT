@@ -1,0 +1,105 @@
+{
+  "id": "tristat",
+  "title": "Tri-Stat",
+  "description": "A standalone Tri-Stat (Body / Mind / Soul) game system for Foundry VTT.",
+  "version": "0.1.44",
+  "url": "https://github.com/TheForgewright/Tristat_dX_Foundry_VTT",
+  "manifest": "https://github.com/TheForgewright/Tristat_dX_Foundry_VTT/releases/latest/download/system.json",
+  "download": "https://github.com/TheForgewright/Tristat_dX_Foundry_VTT/releases/download/v0.1.44/tristat-v0.1.44.zip",
+  "compatibility": {
+    "minimum": "14",
+    "verified": "14"
+  },
+  "authors": [
+    {
+      "name": "TheForgewright"
+    }
+  ],
+  "esmodules": [
+    "tristat.mjs"
+  ],
+  "languages": [
+    {
+      "lang": "en",
+      "name": "English",
+      "path": "lang/en.json"
+    }
+  ],
+  "documentTypes": {
+    "Actor": {
+      "character": {},
+      "vehicle": {}
+    },
+    "Item": {
+      "attribute": {},
+      "defect": {},
+      "weapon": {},
+      "gear": {},
+      "armor": {},
+      "attackOption": {
+        "htmlFields": [
+          "description"
+        ]
+      }
+    }
+  },
+  "grid": {
+    "distance": 1,
+    "units": "m"
+  },
+  "styles": [
+    "styles/tristat.css"
+  ],
+  "socket": true,
+  "packs": [
+    {
+      "name": "attributes",
+      "label": "Attributes (Tri-Stat dX)",
+      "path": "packs/attributes",
+      "type": "Item",
+      "system": "tristat",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      },
+      "flags": {}
+    },
+    {
+      "name": "defects",
+      "label": "Defects (Tri-Stat dX)",
+      "path": "packs/defects",
+      "type": "Item",
+      "system": "tristat",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      },
+      "flags": {}
+    },
+    {
+      "name": "equipment",
+      "label": "Equipment (Tri-Stat dX)",
+      "path": "packs/equipment",
+      "type": "Item",
+      "system": "tristat",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      },
+      "flags": {}
+    },
+    {
+      "name": "vehicles",
+      "label": "Vehicles (Tri-Stat dX, GM)",
+      "path": "packs/vehicles",
+      "type": "Actor",
+      "system": "tristat",
+      "ownership": {
+        "PLAYER": "NONE",
+        "TRUSTED": "NONE",
+        "ASSISTANT": "OWNER"
+      },
+      "flags": {}
+    }
+  ]
+}

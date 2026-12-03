@@ -1,0 +1,18 @@
+<div class="standard-form">
+  <p class="hint">"Cheating: Just Do It!" (book p. 85). Queued checks get dice that give the result asked for and look like an ordinary roll. Damage and initiative aren't affected. The queue stays on this computer only.</p>
+  <div class="form-grid">
+    <label>Next <input type="number" name="count" value="{{state.count}}" min="1"> checks</label>
+    <label><select name="outcome">{{selectOptions outcomes selected=state.outcome}}</select></label>
+    <label title="The margin: how far under (success) or over (failure) the check value the total lands">by <input type="number" name="min" value="{{state.min}}" min="0"> to <input type="number" name="max" value="{{state.max}}" min="0"></label>
+  </div>
+  <p class="hint">{{#if selected}}For checks by {{selected}} (the selected tokens).{{else}}For anyone's checks (no tokens selected).{{/if}}</p>
+  <footer class="form-footer"><button type="button" data-action="queue"><i class="fa-solid fa-plus"></i> Queue</button></footer>
+  <h3>Queued</h3>
+  <table class="tristat-table">
+    <tbody>
+      {{#each queue as |e|}}<tr><td>{{e.text}}</td><td class="hint">{{e.who}}</td><td class="controls"><a class="control" data-action="remove" data-id="{{e.id}}" title="Remove"><i class="fa-solid fa-trash"></i></a></td></tr>
+      {{else}}<tr><td class="empty">Nothing queued: checks roll normally.</td></tr>{{/each}}
+    </tbody>
+  </table>
+  {{#if queue.length}}<footer class="form-footer"><button type="button" data-action="clear"><i class="fa-solid fa-broom"></i> Clear all</button></footer>{{/if}}
+</div>

@@ -1,0 +1,99 @@
+<div class="attack-body">
+  {{#if src}}
+  <div class="roll-summary">
+    <p class="attack-summary"><strong>{{src.name}}</strong> · {{#if isRanged}}ranged{{else}}melee / unarmed{{/if}}</p>
+    <p class="attack-target">Rolls against <strong>{{base}}</strong>{{#if plan.mod}} → <strong>{{final}}</strong>{{/if}}{{#if plan.parts.length}} <span class="hint">({{#each plan.parts as |p|}}{{p}}{{#unless @last}}, {{/unless}}{{/each}})</span>{{/if}}</p>
+    <label class="summary-mod">Modifier <input type="number" name="situational" value="{{o.situational}}"></label>
+    {{#each plan.notes as |n|}}<p class="hint">{{n}}</p>{{/each}}
+    {{#if held}}<p class="hint">{{#if held.pinned}}Pinned{{else}}Held{{/if}} by {{held.byName}} (using {{held.attackerHands}} free hand{{#if (eq held.attackerHands 1)}}{{else}}s{{/if}}).</p>{{/if}}
+    {{#if sizeBox}}<label class="toggle-inline" title="Shrink and Diminutive (pp. 31, 52): attacks from bigger foes do more. Ticked when the attacker is taller than the target"><span><input type="checkbox" name="sizeDamage" {{checked sizeBox.checked}}> Bigger than {{sizeBox.name}}: +{{sizeBox.amount}} damage for size</span></label>{{/if}}
+    {{#if prepared}}<p class="hint">Already readied: {{prepared.name}}{{#if prepared.targetName}} at {{prepared.targetName}}{{/if}}. Readying again replaces it.</p>{{/if}}
+  </div>
+
+  {{#if thrown}}
+  <fieldset class="section-panel throw-panel">
+    <legend>Object</legend>
+    <div class="form-grid">
+      {{#if thrown.byChoices}}<label title="Telekinesis (p. 39): damage by the object's mass instead of ACV and Superstrength">Thrown with <select name="throw.by">{{selectOptions thrown.byChoices selected=thrown.by}}</select></label>{{/if}}
+      <label>Throw <select name="throw.itemId">{{selectOptions thrown.itemChoices selected=thrown.itemId}}</select></label>
+      {{#unless thrown.itemId}}<label>What it is <input type="text" name="throw.name" value="{{thrown.name}}" placeholder="a car, a lamp post…"></label>{{/unless}}
+      <label title="Awkward Size (book p. 51): the GM decides from its size and mass. Defences take −1 per BP; +10 damage per BP">Size <select name="throw.size">{{selectOptions thrown.sizeChoices selected=thrown.size}}</select></label>
+      {{#if thrown.telekinesis}}<label title="Its mass sets the damage (p. 39)">Mass <select name="throw.band">{{selectOptions thrown.bandChoices selected=thrown.band}}</select></label>
+      <label title="Starts at the band's damage (the top of the book's range); change it for a lighter object">Damage <input type="number" name="throw.tkDamage" value="{{thrown.tkDamage}}" min="0"></label>{{/if}}
+      <label>Rolls with <select name="throw.skill">{{selectOptions thrown.skillChoices selected=thrown.skill}}</select></label>
+      {{#each thrown.massive as |md|}}<label class="md-toggle"><input type="checkbox" name="throw.md.{{md.id}}" {{checked md.counted}}> {{md.name}} +{{md.amount}}</label>{{/each}}
+    </div>
+    <p class="hint">Damage <strong>{{thrown.total}}</strong> ({{thrown.breakdown}}) to the target and to the object{{#if thrown.defence}}; defences {{thrown.defence}}{{/if}}. {{#if thrown.telekinesis}}{{thrown.tkLift}} (p. 39; the GM judges the object).{{else}}Lifting takes an action and throwing another. {{thrown.lift}} (p. 64; the GM judges the object).{{/if}}{{#if thrown.itemId}} The item stays in the inventory.{{/if}}</p>
+  </fieldset>
+  {{/if}}
+
+  <nav class="section-buttons" role="tablist">
+    {{#each sections as |s|}}<button type="button" class="section-button{{#if s.open}} active{{/if}}" data-action="showSection" data-section="{{s.id}}" aria-pressed="{{#if s.open}}true{{else}}false{{/if}}">{{s.label}}{{#if s.count}} <span class="count">{{s.count}}</span>{{/if}}</button>{{/each}}
+  </nav>
+
+  {{#if (eq section "attack")}}
+  <fieldset class="section-panel">
+    <div class="form-grid">
+      <label>Called shot <select name="calledShot">{{selectOptions calledShotChoices selected=o.calledShot}}</select></label>
+      <label>Strike <select name="strike">{{selectOptions strikeChoices selected=o.strike}}</select></label>
+      {{#if isWound}}<label>Damage no more than <input type="number" name="woundCap" value="{{o.woundCap}}" min="1"></label>{{/if}}
+      {{#if isRanged}}<label>Extra Aim <select name="aim">{{selectOptions aimChoices selected=o.aim}}</select></label>{{/if}}
+      <label>Two weapons <select name="twoWeapons">{{selectOptions twoWeaponChoices selected=o.twoWeapons}}</select></label>
+      <label>Trick shot <select name="trickShot">{{selectOptions trickChoices selected=o.trickShot}}</select></label>
+      <label>Extra targets (−4 each) <input type="number" name="extraTargets" value="{{o.extraTargets}}" min="0"></label>
+      <label title="At least 50 Character Points weaker than the attacker">…50+ points weaker (−2) <input type="number" name="weakerTargets" value="{{o.weakerTargets}}" min="0"></label>
+      <label title="At least 100 Character Points weaker than the attacker">…100+ points weaker (0) <input type="number" name="muchWeakerTargets" value="{{o.muchWeakerTargets}}" min="0"></label>
+      <label class="toggle-inline"><span><input type="checkbox" name="totalAttack" {{checked o.totalAttack}}> Total Attack (+2, one fewer defence)</span></label>
+      <label class="toggle-inline"><span><input type="checkbox" name="touch" {{checked o.touch}}> Only touching (+6)</span></label>
+      <label class="toggle-inline"><span><input type="checkbox" name="unaware" {{checked o.unaware}}> Target unaware or can't move (no defence)</span></label>
+    </div>
+  </fieldset>
+  {{/if}}
+
+  {{#if (eq section "movement")}}
+  <fieldset class="section-panel">
+    <div class="form-grid">
+      <label title="From the Speed box on the sheet; change it here for this attack (book p. 66, Table 8-2)">Attacker moving <select name="movement">{{selectOptions movementChoices selected=o.movement}}</select></label>
+    </div>
+  </fieldset>
+  {{/if}}
+
+  {{#if (eq section "situation")}}
+  <fieldset class="section-panel">
+    <div class="form-grid">
+      {{#each situation as |s|}}<label>{{s.label}} <select name="{{s.key}}">{{selectOptions s.choices selected=s.value}}</select></label>{{/each}}
+      <label class="toggle-inline"><span><input type="checkbox" name="awkward" {{checked o.awkward}}> Attacker in an awkward position (−4)</span></label>
+    </div>
+  </fieldset>
+  {{/if}}
+
+  {{#if (eq section "grapple")}}
+  <fieldset class="section-panel">
+    {{#if holding}}<p class="hint">Holding {{holding}}.</p>{{/if}}
+    <div class="form-grid">
+      <label>Manoeuvre <select name="grapple">{{selectOptions manoeuvres selected=o.grapple}}</select></label>
+      <label title="However many you have free: the players and GM decide what counts. Starts at your hands (2, plus Extra Arms) until you enter another number">Your free hands <input type="number" name="freeHands" value="{{o.freeHands}}" min="0"></label>
+      {{#if held}}<label class="toggle-inline"><span><input type="checkbox" name="muchStronger" {{checked o.muchStronger}}> Much stronger than {{held.byName}} (penalties halved)</span></label>{{/if}}
+    </div>
+  </fieldset>
+  {{/if}}
+
+  {{#if (eq section "weapon")}}
+  <fieldset class="section-panel">
+    {{#if massiveDamage.length}}<p class="hint">Kept with this weapon.</p>
+    {{#each massiveDamage as |md|}}<label class="md-toggle"><input type="checkbox" data-action="toggleMassiveDamage" data-md="{{md.id}}" {{checked md.counted}}> {{md.name}} +{{md.amount}}</label> {{/each}}{{/if}}
+    {{#if attached.length}}<p class="hint">Attached to it, for this attack (untick one that can't be used this time).</p>
+    {{#each attached as |a|}}<label class="md-toggle"><input type="checkbox" data-action="toggleAttached" data-attached="{{a.id}}" {{checked a.on}}> {{a.label}} {{a.text}}</label> {{/each}}{{/if}}
+  </fieldset>
+  {{/if}}
+
+  <footer class="form-footer">
+    {{#if slow.start}}<button type="button" data-action="startPreparing" title="Slow (p. 36): {{slow.text}}. Counts down by your actions each round; you fire it when it's ready"><i class="fa-solid fa-hourglass-start"></i> Start preparing</button>
+    {{else}}<button type="button" data-action="rollAttack"{{#if slow.left}} title="{{slow.left}}"{{/if}}><i class="fa-solid fa-dice"></i> {{#if noRoll}}Do it{{else if slow.prep}}Fire{{else}}Roll attack{{/if}}</button>{{/if}}
+    <button type="button" data-action="prepareAttack" title="Ready this attack as a defence (p. 72) against your targeted token: when attacked before your next turn, the Defence window can answer with it"><i class="fa-solid fa-hourglass-half"></i> Ready as defence</button>
+    {{#if canCombine}}<button type="button" data-action="startCombination" title="Start a Combination Attack with this Special Attack (p. 15): others join from the chat card"><i class="fa-solid fa-people-group"></i> Start Combination Attack</button>{{/if}}
+  </footer>
+  {{else}}
+  <p class="warning">That attack is no longer on the character.</p>
+  {{/if}}
+</div>

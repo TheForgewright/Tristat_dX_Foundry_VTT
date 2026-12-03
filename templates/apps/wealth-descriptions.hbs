@@ -1,0 +1,9 @@
+<div class="standard-form">
+  <p class="hint">House rule, not in the book. The Wealth note under a character's money (Currency must be on) shows the description for their level. Leave a level blank to show its number.</p>
+  <label class="toggle-inline"><span><input type="checkbox" name="enabled" {{checked enabled}}> Use these descriptions</span></label>
+  <table class="tristat-table wealth-levels">
+    <thead><tr><th>Level</th><th>Description</th></tr></thead>
+    <tbody>{{#each levels as |r|}}<tr><th>{{r.level}}</th><td><input type="text" name="level.{{r.level}}" value="{{r.text}}" placeholder="Shows &quot;Level {{r.level}}&quot;"></td></tr>{{/each}}</tbody>
+  </table>
+  <footer class="form-footer"><button type="submit"><i class="fa-solid fa-floppy-disk"></i> Save</button></footer>
+</div>

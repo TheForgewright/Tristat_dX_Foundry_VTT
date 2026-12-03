@@ -1,0 +1,83 @@
+<section class="tab {{tab.cssClass}}" data-group="primary" data-tab="vehicle">
+  {{#if mecha}}
+  <div class="panel mecha">
+    <h3>Mecha: {{mecha.sourceName}} level {{mecha.base.level}}{{#if mecha.ownerName}} ({{mecha.ownerName}}){{/if}}</h3>
+    <table class="tristat-table">
+      <tbody>
+        <tr><th title="Table 3-7 (p. 28): 20 a level, plus Tough and the like">Health</th><td class="derived">{{system.health.max}}</td>
+          <th title="Table 3-7: 10 a level, plus its Armour and customisations">Armour</th><td class="derived">{{system.armour}}</td></tr>
+        <tr><th title="Table 3-7: its Superstrength level × 10, on Muscle-Powered strikes (its unarmed strike), plus its own Superstrength">Muscle-Powered damage</th><td class="derived">+{{system.muscleDamage}}</td>
+          <th title="Table 3-7 for its level, or its Speed if faster, plus customisations">Top speed</th><td class="derived">{{system.speed}} kph{{#if system.flightSpeed}}; flying {{system.flightSpeed}} kph{{/if}}</td></tr>
+        {{#if mecha.bonusText}}<tr><th title="Its own Attack / Defence Combat Mastery, on its pilot's rolls">On its pilot's rolls</th><td class="derived" colspan="3">{{mecha.bonusText}}</td></tr>{{/if}}
+        <tr><th>Attributes</th><td colspan="3">{{#if mecha.attributes.length}}{{#each mecha.attributes as |a|}}{{a}}{{#unless @last}}, {{/unless}}{{/each}}{{else}}<span class="hint">none yet</span>{{/if}}</td></tr>
+        {{#if mecha.defects.length}}<tr><th>Defects</th><td colspan="3">{{#each mecha.defects as |d|}}{{d}}{{#unless @last}}, {{/unless}}{{/each}}</td></tr>{{/if}}
+      </tbody>
+    </table>
+    {{#if fields.length}}
+    <table class="tristat-table">
+      <thead><tr><th>Force Field</th><th>Levels</th><th>Up</th></tr></thead>
+      <tbody>{{#each fields as |f|}}<tr data-field-id="{{f.id}}"><th>{{f.name}}</th><td class="derived">{{f.current}} / {{f.max}}</td>
+        <td><input type="checkbox" data-action="toggleMechaField" {{checked f.switchedOn}}{{#unless f.canSwitch}} disabled title="Switched on and off on {{f.ownerName}}'s sheet"{{/unless}}></td></tr>{{/each}}</tbody>
+    </table>
+    {{/if}}
+    {{#if powers}}
+    <table class="tristat-table vehicle-powers">
+      <thead><tr><th title="{{#if powers.vehicleEnergy}}Paid from the vehicle's own Energy first, then the driver's{{else}}Paid from the driver's Energy{{/if}}{{#if powers.driver}}: {{powers.driver}}{{/if}}">Uses Energy{{#if powers.vehicleEnergy}} <span class="hint">({{actor.name}} {{powers.vehicleEnergy}})</span>{{/if}}{{#if powers.energy}} <span class="hint">({{powers.driver}} {{powers.energy}})</span>{{/if}}</th><th>Cost</th><th>Active</th></tr></thead>
+      <tbody>{{#each powers.rows as |p|}}<tr data-entry-id="{{p.entryId}}"{{#if p.sustained}}{{#unless p.on}} class="inactive"{{/unless}}{{/if}}><th>{{p.name}}</th>
+        <td>{{#if p.sustained}}{{p.sustained}}{{/if}}{{#if p.perUse}}{{#if p.sustained}}; {{/if}}{{p.perUse}} a use{{/if}}</td>
+        <td>{{#if p.sustained}}<input type="checkbox" data-action="toggleVehiclePower" {{checked p.on}}{{#unless p.canSwitch}} disabled title="Switched on {{p.ownerName}}'s sheet"{{/unless}}>{{/if}}</td></tr>{{/each}}
+        {{#each powers.fieldCosts as |f|}}<tr><td colspan="3" class="hint">{{f}}</td></tr>{{/each}}</tbody>
+    </table>
+    {{#unless powers.energyOn}}<p class="hint">{{#if powers.driver}}{{powers.driver}} doesn't use Energy: these cost nothing and always count.{{else}}No driver: whoever drives it pays.{{/if}}</p>{{/unless}}
+    {{/if}}
+    <p class="hint">Its pilot (the driver) rolls with their Stats, skills, ACV, DCV and Massive Damage, and pays its Energy. Change its attributes and defects on {{#if mecha.ownerName}}{{mecha.ownerName}}'s{{else}}the pilot's{{/if}} Own a Big Mecha: they show here as they change.</p>
+  </div>
+  {{else if fields.length}}
+  <div class="panel">
+    <h3>Force Fields</h3>
+    <table class="tristat-table"><tbody>{{#each fields as |f|}}<tr><th>{{f.name}}</th><td class="derived">{{f.current}} / {{f.max}}{{#if f.up}}, up{{else}}, down{{/if}}</td></tr>{{/each}}</tbody></table>
+  </div>
+  {{/if}}
+  <div class="panel form-grid">
+    <label>Top speed (kph) {{#if mecha}}<span class="derived">{{system.speed}}</span>{{else}}<input type="number" name="system.speed" value="{{source.speed}}" min="0">{{#if system.customisationBonus.speed}} <span class="hint" title="With customisations">→ {{system.speed}}</span>{{/if}}{{/if}}</label>
+    <label title="0: it doesn't fly. A mecha with Flight shows the faster of this and its Flight">Flying top speed (kph) <input type="number" name="system.flightSpeed" value="{{source.flightSpeed}}" min="0">{{#if mecha}}{{#if system.flightSpeed}} <span class="hint">→ {{system.flightSpeed}}</span>{{/if}}{{/if}}</label>
+    <label title="+N: bonus to the driver's Initiative only. −N: penalty to Initiative and to Driving checks (p. 78)">Manoeuvre Bonus <input type="number" name="system.manoeuvre" value="{{source.manoeuvre}}">{{#if system.customisationBonus.initiative}} <span class="hint" title="Initiative with customisations">→ {{system.manoeuvre}} Initiative</span>{{/if}}</label>
+    <label title="1 motorcycle, 2 car or pickup, 3 large truck, 4 tractor-trailer, 5 50 m and up (p. 78)">Size <input type="number" name="system.size" value="{{source.size}}" min="0" max="5"></label>
+    <label title="Seats, including the driver">People <input type="text" name="system.people" value="{{source.people}}"></label>
+    <label title="{{cargoHint}}">Cargo <input type="text" name="system.cargo" value="{{source.cargo}}" placeholder="none"></label>
+    <label class="toggle-inline" title="Cargo space can be converted to seats, 5 people per tonne"><span><input type="checkbox" name="system.cargoConvertible" {{checked source.cargoConvertible}}> Cargo can seat people</span></label>
+    <label class="toggle-inline"><span><input type="checkbox" name="system.armourVehicleOnly" {{checked source.armourVehicleOnly}}> Armour protects the vehicle only</span></label>
+    <label>Drive with <input type="text" name="system.skill" value="{{source.skill}}" placeholder="e.g. Driving (Car)"></label>
+    <label class="wide">Off-road <input type="text" name="system.offRoad" value="{{source.offRoad}}" placeholder="e.g. half speed off-road"></label>
+    <label>Cost <input type="text" name="system.cost" value="{{source.cost}}"></label>
+    <div class="source-ref"><label>Book <input type="text" name="system.book" value="{{source.book}}" placeholder="e.g. Tri-Stat dX Core Rules"></label><label>Page <input type="text" name="system.page" value="{{source.page}}"></label></div>
+  </div>
+
+  <div class="panel">
+    <h3>Mounted Weapons <a class="control" data-action="createItem" data-type="weapon" title="Add a mounted weapon"><i class="fa-solid fa-plus"></i></a></h3>
+    {{#if mounted.length}}
+    <table class="tristat-table items">
+      <thead><tr><th></th><th>Weapon</th><th>Damage</th><th>Driver's skill</th><th>Options</th><th></th></tr></thead>
+      <tbody>
+        {{#each mounted as |w|}}
+        <tr data-item-id="{{w.id}}"{{#if w.destroyed}} class="inactive" title="Destroyed"{{/if}}>
+          <td><a class="control roll" data-action="rollMounted" title="The driver attacks with it (Attack window)"><i class="fa-solid fa-dice"></i></a></td>
+          <th><a data-action="editItem">{{w.name}}</a></th>
+          <td>{{w.damage}}</td>
+          <td>{{#if w.skill}}{{w.skill}}{{else}}<span class="hint">—</span>{{/if}}</td>
+          <td class="note">{{w.options}}</td>
+          <td class="controls"><a class="control" data-action="editItem" title="Edit"><i class="fa-solid fa-pen-to-square"></i></a><a class="control" data-action="deleteItem" title="Delete"><i class="fa-solid fa-trash"></i></a></td>
+        </tr>
+        {{/each}}
+      </tbody>
+    </table>
+    {{else}}<p class="hint">None. Drop weapons here; the driver rolls them with their own skill.</p>{{/if}}
+  </div>
+
+  <div class="panel">
+    <h3>Customisations <a class="control" data-action="createItem" data-type="gear" data-customisation="1" title="Add a customisation"><i class="fa-solid fa-plus"></i></a></h3>
+    {{#if customisations.length}}
+    <ul class="plain-list">{{#each customisations as |c|}}<li data-item-id="{{c.id}}"><a data-action="editItem">{{c.name}}</a> <a class="control" data-action="deleteItem" title="Delete"><i class="fa-solid fa-trash"></i></a></li>{{/each}}</ul>
+    {{else}}<p class="hint">None. Drop Table 9-4 customisations here from the Equipment compendium.</p>{{/if}}
+  </div>
+</section>
